@@ -1,4 +1,4 @@
-import { studyFlowAuthReady } from './auth-context.js?v=playlist-20261127-2';
+import { studyFlowAuthReady } from './auth-context.js?v=playlist-20261127-3';
 
 const connectButton=document.getElementById('youtubeConnect');
 const statusNode=document.getElementById('youtubeMusicStatus');
@@ -6,6 +6,7 @@ const controls=document.getElementById('youtubePlaylistControls');
 const playlistSelect=document.getElementById('youtubePlaylistSelect');
 const playerWrap=document.getElementById('youtubePlayerWrap');
 const player=document.getElementById('youtubePlayer');
+const openPlaylistLink=document.getElementById('youtubeOpenPlaylist');
 
 let authContext=null;
 let currentUser=null;
@@ -15,12 +16,16 @@ function selectedPlaylist(){return window.studyFlow?.getSnapshot?.().settings?.y
 function setStatus(message){statusNode.textContent=message;}
 function showSavedPlaylist(){
   const selection=selectedPlaylist();
-  if(!currentUser||!selection?.id){player.src='';playerWrap.hidden=true;return;}
-  const url=new URL('https://www.youtube-nocookie.com/embed');
+  if(!currentUser||!selection?.id){player.src='';playerWrap.hidden=true;openPlaylistLink.hidden=true;return;}
+  const url=new URL('https://www.youtube.com/embed');
   url.searchParams.set('listType','playlist');
   url.searchParams.set('list',selection.id);
   url.searchParams.set('playsinline','1');
   player.src=url.toString();
+  const playlistUrl=new URL('https://www.youtube.com/playlist');
+  playlistUrl.searchParams.set('list',selection.id);
+  openPlaylistLink.href=playlistUrl.toString();
+  openPlaylistLink.hidden=false;
   player.title=`YouTube 播放清單：${selection.title||'已選播放清單'}`;
   playerWrap.hidden=false;
   connectButton.textContent='更換播放清單';
@@ -32,6 +37,7 @@ function updateAccount(user){
     connectButton.textContent='先登入 Google';
     controls.hidden=true;
     player.src='';playerWrap.hidden=true;
+    openPlaylistLink.hidden=true;
     setStatus('請先登入 StudyFlow，再連結 YouTube。');
     return;
   }
@@ -103,7 +109,7 @@ connectButton.addEventListener('click',async()=>{
 });
 playlistSelect.addEventListener('change',()=>{
   const item=playlists.find(playlist=>playlist.id===playlistSelect.value);
-  if(!item){window.studyFlow?.setSetting?.('youtubePlaylist',null);player.src='';playerWrap.hidden=true;setStatus('請選一份播放清單。');return;}
+  if(!item){window.studyFlow?.setSetting?.('youtubePlaylist',null);player.src='';playerWrap.hidden=true;openPlaylistLink.hidden=true;setStatus('請選一份播放清單。');return;}
   window.studyFlow?.setSetting?.('youtubePlaylist',{id:item.id,title:item.title});
   showSavedPlaylist();setStatus(`目前播放清單：${item.title}`);
 });

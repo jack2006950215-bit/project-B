@@ -1,4 +1,4 @@
-import { publishStudyFlowAuth } from './auth-context.js?v=playlist-20261127-2';
+import { publishStudyFlowAuth } from './auth-context.js?v=playlist-20261127-3';
 const authButton=document.getElementById('googleSignIn');
 const signOutButton=document.getElementById('googleSignOut');
 const profile=document.getElementById('signedInProfile');
