@@ -1,3 +1,4 @@
+import { publishStudyFlowAuth } from './auth-context.js';
 const authButton=document.getElementById('googleSignIn');
 const signOutButton=document.getElementById('googleSignOut');
 const profile=document.getElementById('signedInProfile');
@@ -15,14 +16,14 @@ function errorText(error){if(error?.code==='permission-denied')return'Firestore 
 async function saveCloud(userId=activeUserId){if(!userId||!cloudReady||!db)return;const payload=JSON.stringify(window.studyFlow.getSnapshot());const bytes=new TextEncoder().encode(payload).length;if(bytes>780000){setSync('資料量接近雲端單文件限制，請先匯出備份。');return;}try{const ref=firestoreSdk.doc(db,'users',userId,'planner','state');await firestoreSdk.setDoc(ref,{uid:userId,payload,updatedAt:firestoreSdk.serverTimestamp()});if(activeUserId===userId){setSync('已同步');clearTimeout(statusTimer);statusTimer=setTimeout(()=>setSync(''),2500);}}catch(error){console.warn('Firestore sync failed',error);if(activeUserId===userId)setSync(errorText(error));}}
 function queueSave(){if(!activeUserId||!cloudReady)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveCloud(activeUserId),500);}
 window.addEventListener('studyflow:changed',queueSave);
-if(!configured){authButton.disabled=true;authButton.title='新 Firebase 專案設定完成後即可啟用';setStatus('此網站目前以本機模式運作；新 Firebase 專案設定完成後可啟用 Google 登入與跨裝置同步。');}
+if(!configured){authButton.disabled=true;authButton.title='新 Firebase 專案設定完成後即可啟用';setStatus('此網站目前以本機模式運作；新 Firebase 專案設定完成後可啟用 Google 登入與跨裝置同步。');publishStudyFlowAuth(null);}
 else{
   try{
     const sdk='https://www.gstatic.com/firebasejs/13.4.0';
     const [appSdk,aSdk,fSdk]=await Promise.all([import(sdk+'/firebase-app.js'),import(sdk+'/firebase-auth.js'),import(sdk+'/firebase-firestore.js')]);
     authSdk=aSdk;firestoreSdk=fSdk;
     let app;try{app=appSdk.getApp('studyflow')}catch{app=appSdk.initializeApp(firebaseConfig,'studyflow')}
-    auth=aSdk.getAuth(app);db=fSdk.getFirestore(app);
+    auth=aSdk.getAuth(app);db=fSdk.getFirestore(app);publishStudyFlowAuth({auth,sdk:aSdk});
     authButton.onclick=async()=>{authButton.disabled=true;setStatus('正在開啟 Google 登入…');try{await aSdk.signInWithPopup(auth,new aSdk.GoogleAuthProvider());setStatus('');}catch(error){setStatus(errorText(error));}finally{authButton.disabled=false;}};
     signOutButton.onclick=()=>aSdk.signOut(auth).catch(error=>setStatus(errorText(error)));
     aSdk.onAuthStateChanged(auth,async user=>{
@@ -41,5 +42,5 @@ else{
         if(activeUserId!==userId)return;cloudReady=true;setStatus('');setSync('已同步');clearTimeout(statusTimer);statusTimer=setTimeout(()=>setSync(''),2500);
       }catch(error){console.warn('Could not load cloud planner',error);if(activeUserId===userId){setStatus(errorText(error));setSync('本機資料保留');}}
     });
-  }catch(error){console.warn('Firebase initialization failed',error);authButton.disabled=true;setStatus('Firebase 初始化失敗；此版本仍可在本機使用。');}
+  }catch(error){console.warn('Firebase initialization failed',error);authButton.disabled=true;setStatus('Firebase 初始化失敗；此版本仍可在本機使用。');publishStudyFlowAuth(null);}
 }
