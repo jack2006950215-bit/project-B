@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId}/planner/{documentId} {
+      allow read: if isOwner(userId) && documentId == 'state';
+      allow create, update: if isOwner(userId)
+        && documentId == 'state'
+        && request.resource.data.keys().hasOnly(['uid', 'payload', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'payload', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 800000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

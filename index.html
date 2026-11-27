@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
+  <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#home" aria-label="拾光 StudyFlow 首頁"><span class="brand-mark">拾</span><span><b>拾光</b><small>StudyFlow</small></span></a>
+    <div class="side-label">工作區</div>
+    <nav class="side-nav" aria-label="主要導覽">
+      <button class="nav-link active" data-page="home"><span>⌂</span>今日總覽</button>
+      <button class="nav-link" data-page="calendar"><span>▦</span>行事曆</button>
+      <button class="nav-link" data-page="tasks"><span>☑</span>任務清單</button>
+      <button class="nav-link" data-page="focus"><span>◷</span>專注紀錄</button>
+      <button class="nav-link" data-page="analysis"><span>▥</span>學習分析</button>
+    </nav>
+    <div class="side-label side-label-spaced">快速開始</div>
+    <button class="quick-action" id="quickTask"><span class="quick-icon">＋</span>新增任務</button>
+    <button class="quick-action" id="quickFocus"><span class="quick-icon violet">▶</span>開始專注</button>
+    <div class="sidebar-bottom">
+      <div class="weekly-mini"><span>本週完成任務</span><strong id="weekDoneCount">0 <small>項</small></strong><span class="good">慢慢前進</span></div>
+      <button class="settings-link" data-page="settings">⚙　設定與資料</button>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark">拾</span><b>拾光 StudyFlow</b></div>
+      <div class="topbar-spacer"></div>
+      <button class="settings-top-link" data-page="settings" aria-label="設定與資料">⚙</button>
+      <div id="authControls" class="auth-controls">
+        <span id="syncStatus" class="sync-status" role="status"></span>
+        <button id="googleSignIn" class="outline-button" type="button">G　Google 登入同步</button>
+        <div id="signedInProfile" class="signed-in-profile" hidden><span id="authName"></span><button id="googleSignOut" class="text-button" type="button">登出</button></div>
+      </div>
+    </header>
+    <div id="authStatus" class="auth-status" role="status" aria-live="polite" hidden></div>
+    <section id="page-home" class="page active" aria-labelledby="homeTitle">
+      <div class="page-heading"><div><p id="todayLabel" class="eyebrow"></p><h1 id="homeTitle">早安，今天先做一小步</h1><p class="muted">把想做的事記下來，再照自己的步調前進。</p></div><button class="primary-button" id="homeAddTask">＋ 快速新增</button></div>
+      <div id="dashboardGrid" class="dashboard-grid">
+        <section class="card widget" data-widget="focus"><div class="card-head"><div><span class="eyebrow green">專注時段</span><h2>讓開始變簡單</h2></div><span class="widget-grip" title="可至設定調整首頁模組">⠿</span></div><label class="sr-only" for="focusTaskSelect">選擇專注任務</label><select id="focusTaskSelect" class="soft-select"><option value="">選擇一項任務（選填）</option></select><div class="timer-row"><div id="timerDisplay" class="timer-display" role="timer" aria-live="polite">25:00</div><div class="timer-buttons"><button class="primary-button" id="timerStart">開始專注</button><button class="outline-button" id="timerReset">重設</button></div></div><div class="timer-presets" role="group" aria-label="專注時間"><button data-minutes="15">15 分</button><button class="selected" data-minutes="25">25 分</button><button data-minutes="45">45 分</button></div><p id="focusStatus" class="hint">完成後會記錄投入時間。</p></section>
+        <section class="card widget today-stats" data-widget="stats"><div class="card-head"><div><span class="eyebrow">今日投入時間</span><h2 id="todayFocusTotal">0 分鐘</h2></div><span class="stat-icon">◷</span></div><p class="muted">本週累計 <strong id="weekFocusTotal">0 分鐘</strong></p><div class="progress-track"><span id="weekProgress"></span></div><p class="hint">完成一小段也算進度。</p></section>
+        <section class="card widget tasks-widget" data-widget="tasks"><div class="card-head"><div><span class="eyebrow">今天的任務</span><h2>待辦清單 <span id="openTaskCount" class="count-pill">0</span></h2></div><button class="link-button" data-page="tasks">查看全部　›</button></div><div id="todayTasks" class="task-list"></div><button class="add-inline" id="addTaskInline">＋ 新增任務</button></section>
+        <section class="card widget agenda-widget" data-widget="agenda"><div class="card-head"><div><span class="eyebrow">日程安排</span><h2>接下來的行程</h2></div><button class="link-button" data-page="calendar">行事曆　›</button></div><div id="todayAgenda" class="agenda-list"></div><button class="add-inline" id="addEventInline">＋ 新增行程</button></section>
+        <section class="card widget analysis-widget" data-widget="analysis"><div class="card-head"><div><span class="eyebrow">回顧與調整</span><h2>本週時間分布</h2></div><button class="link-button" data-page="analysis">詳細分析　›</button></div><div id="homeCategoryChart" class="category-chart"></div></section>
+        <section class="card widget reflection-widget" data-widget="reflection"><span class="eyebrow green">今日小回顧</span><h2 id="reflectionTitle">每一步都算數</h2><p id="reflectionText" class="muted">開始記錄任務或專注時間，這裡會呈現你的進度。</p><button class="link-button" data-page="settings">調整首頁模組　↗</button></section>
+      </div>
+    </section>
+    <section id="page-calendar" class="page" aria-labelledby="calendarTitle">
+      <div class="page-heading"><div><p class="eyebrow">安排與查看</p><h1 id="calendarTitle">行事曆</h1><p class="muted">課程、行程和待辦，放在同一個時間軸。</p></div><div class="button-row"><button class="outline-button" id="addEventButton">＋ 新增行程</button><button class="primary-button" id="calendarAddTask">＋ 新增任務</button></div></div>
+      <div class="card calendar-card"><div class="calendar-toolbar"><div class="calendar-switch"><button class="selected" data-view="week">週</button><button data-view="month">月</button></div><div class="calendar-controls"><button class="icon-button" id="calendarPrev" aria-label="上一週或上一月">‹</button><button class="outline-button" id="calendarToday">今天</button><button class="icon-button" id="calendarNext" aria-label="下一週或下一月">›</button></div><strong id="calendarRange"></strong></div><div id="calendarGrid" class="calendar-grid"></div></div>
+      <div class="card selected-day-card"><div class="card-head"><div><span class="eyebrow">所選日期</span><h2 id="selectedDateTitle"></h2></div><span id="selectedDayCount" class="count-pill"></span></div><div id="selectedDayItems" class="agenda-list"></div></div>
+    </section>
+    <section id="page-tasks" class="page" aria-labelledby="tasksTitle">
+      <div class="page-heading"><div><p class="eyebrow">拆解、安排、完成</p><h1 id="tasksTitle">任務清單</h1><p class="muted">把大任務拆成容易開始的下一步。</p></div><button class="primary-button" id="tasksAddButton">＋ 新增任務</button></div>
+      <div class="task-filters"><select id="taskCourseFilter" class="soft-select"><option value="all">所有課程</option></select><select id="taskStatusFilter" class="soft-select"><option value="open">未完成</option><option value="all">全部任務</option><option value="done">已完成</option></select><input id="taskSearch" class="soft-input" type="search" placeholder="搜尋任務" aria-label="搜尋任務"></div>
+      <div class="card"><div class="card-head"><h2>任務</h2><span id="taskListCount" class="muted"></span></div><div id="allTasksList" class="task-list"></div></div>
+    </section>
+    <section id="page-focus" class="page" aria-labelledby="focusPageTitle">
+      <div class="page-heading"><div><p class="eyebrow">投入一段專注時間</p><h1 id="focusPageTitle">專注紀錄</h1><p class="muted">計時或手動補記，慢慢了解時間花在哪裡。</p></div><button class="outline-button" id="manualLogButton">＋ 手動補記</button></div>
+      <div class="focus-page-grid"><section class="card focus-large"><span class="eyebrow green">現在只做眼前的一步</span><label for="focusTaskSelectPage" class="field-label">連結任務（選填）</label><select id="focusTaskSelectPage" class="soft-select"><option value="">不連結任務</option></select><div class="timer-display large" id="timerDisplayPage">25:00</div><div class="timer-presets centered"><button data-minutes="15">15 分鐘</button><button class="selected" data-minutes="25">25 分鐘</button><button data-minutes="45">45 分鐘</button></div><div class="button-row centered"><button class="primary-button" id="timerStartPage">開始專注</button><button class="outline-button" id="timerResetPage">重設</button></div><p class="hint centered" id="focusPageStatus">結束後會保留這次專注紀錄。</p></section><section class="card"><div class="card-head"><div><span class="eyebrow">累積投入</span><h2 id="focusPageWeekTotal">本週 0 分鐘</h2></div></div><div id="focusHistory" class="history-list"></div></section></div>
+    </section>
+    <section id="page-analysis" class="page" aria-labelledby="analysisTitle">
+      <div class="page-heading"><div><p class="eyebrow">用資料找到適合自己的節奏</p><h1 id="analysisTitle">學習分析</h1><p class="muted">時間只供自己回顧，不作排名或懲罰。</p></div><select id="analysisRange" class="soft-select"><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select></div>
+      <div class="metric-grid"><div class="card metric-card"><span class="eyebrow">投入時間</span><strong id="analysisMinutes">0 分鐘</strong><small id="analysisCompare">選定期間</small></div><div class="card metric-card"><span class="eyebrow">完成任務</span><strong id="analysisDone">0 項</strong><small>依任務完成日期統計</small></div><div class="card metric-card"><span class="eyebrow">專注時段</span><strong id="analysisSessions">0 次</strong><small>包含計時與手動紀錄</small></div></div>
+      <div class="analysis-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">每日投入</span><h2>時間趨勢</h2></div></div><div id="dailyChart" class="daily-chart"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">依類別統計</span><h2>時間分布</h2></div></div><div id="analysisCategoryChart" class="category-chart"></div></section></div>
+    </section>
+    <section id="page-settings" class="page" aria-labelledby="settingsTitle">
+      <div class="page-heading"><div><p class="eyebrow">依照自己的習慣設定</p><h1 id="settingsTitle">設定與資料</h1><p class="muted">管理課程、首頁版面和你的資料。</p></div></div>
+      <div class="settings-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">首頁個人化</span><h2>首頁模組</h2></div><button id="resetDashboard" class="link-button">恢復預設</button></div><p class="hint">調整模組順序，或隱藏暫時不需要的內容。</p><div id="widgetSettings" class="widget-settings"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">快速分類</span><h2>我的課程</h2></div></div><form id="courseForm" class="course-form"><input id="courseName" class="soft-input" maxlength="40" placeholder="例如：統計學" aria-label="課程名稱"><button class="primary-button" type="submit">新增</button></form><div id="courseList" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">舊版資料</span><h2>匯入舊版行程與待辦</h2></div></div><p class="muted">舊版網頁和此新版保留不同資料副本。匯入會複製瀏覽器中找到的資料，不會刪除舊資料。</p><div class="button-row"><button id="legacyImportButton" class="outline-button">掃描舊版本機資料</button><button id="legacyCloudImportButton" class="outline-button">匯入舊版雲端資料</button></div><div id="legacyImportList" class="legacy-import-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料保留</span><h2>垃圾桶與還原</h2></div></div><div id="recoveryBin" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料管理</span><h2>匯出或清除</h2></div></div><p class="muted">匯出個人資料備份。清除目前新版的本機資料與雲端資料前會再次確認。</p><div class="button-row"><button id="exportData" class="outline-button">下載備份 JSON</button><button id="clearData" class="danger-button">清除目前帳戶資料</button></div></section></div>
+    </section>
+    <footer class="app-footer">拾光 StudyFlow　·　每一步都算數</footer>
+  </main>
+  <nav class="mobile-nav" aria-label="手機導覽"><button class="mobile-nav-item active" data-page="home"><span>⌂</span>總覽</button><button class="mobile-nav-item" data-page="calendar"><span>▦</span>行事曆</button><button class="mobile-nav-item" data-page="tasks"><span>☑</span>任務</button><button class="mobile-nav-item" data-page="focus"><span>◷</span>專注</button><button class="mobile-nav-item" data-page="analysis"><span>▥</span>分析</button><button class="mobile-nav-item" data-page="settings"><span>⚙</span>設定</button></nav>
+</div>
+<div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+<script type="module" src="./auth.js"></script>
+<script type="module" src="./legacy-migrate.js"></script>
+<script type="module" src="./assistant.js"></script>
+</body></html>
