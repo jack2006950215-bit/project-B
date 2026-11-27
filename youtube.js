@@ -1,4 +1,4 @@
-import { studyFlowAuthReady } from './auth-context.js';
+import { studyFlowAuthReady } from './auth-context.js?v=playlist-20261127-2';
 
 const connectButton=document.getElementById('youtubeConnect');
 const statusNode=document.getElementById('youtubeMusicStatus');
