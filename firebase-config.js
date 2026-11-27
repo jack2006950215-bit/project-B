@@ -9,4 +9,4 @@ export const firebaseConfig = {
   appId: "1:53954033177:web:c323d7549ecc59d6025c88",
 };
 // Optional: configure Firebase AI Logic + App Check before enabling the old AI helper.
-export const firebaseAppCheckSiteKey = "";
+export const firebaseAppCheckSiteKey = "6LdLADUuAAAAAPsP35yMv1oMd5DtN_xjqq8_cYUB";
