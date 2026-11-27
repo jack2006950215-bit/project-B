@@ -30,8 +30,8 @@ python3 -m http.server 8000
 - Web App 與 Google Authentication 已設定；Pages 網域 `jack2006950215-bit.github.io` 已加入授權網域。
 - `firestore.rules` 限制使用者只能讀寫自己 `/users/{uid}/planner/state` 文件，其他路徑拒絕存取。
 - `firebase-config.js` 是瀏覽器端 Firebase Web 設定；Firebase Web API key 不是服務帳戶金鑰或伺服器祕密。不要提交服務帳戶金鑰。
-- GitHub Pages 由 `.github/workflows/pages.yml` 部署；首次啟用時需在 Repository Settings → Pages 將 Source 設為 GitHub Actions。
-- 預計網站網址：<https://jack2006950215-bit.github.io/project-B/>。
+- GitHub Pages 已啟用，並由 `.github/workflows/pages.yml` 部署。
+- 網站網址：<https://jack2006950215-bit.github.io/project-B/>。
 
 目前沒有背景推播提醒；Google Calendar 雙向同步也不在這個版本。
 
