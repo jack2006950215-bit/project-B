@@ -1,4 +1,4 @@
-import { studyFlowAuthReady } from './auth-context.js?v=playlist-20261127-3';
+import { studyFlowAuthReady } from './auth-context.js?v=playlist-20261127-4';
 
 const connectButton=document.getElementById('youtubeConnect');
 const statusNode=document.getElementById('youtubeMusicStatus');
@@ -11,26 +11,104 @@ const openPlaylistLink=document.getElementById('youtubeOpenPlaylist');
 let authContext=null;
 let currentUser=null;
 let playlists=[];
+let youtubeAccessToken=null;
+let playerLoadId=0;
 
 function selectedPlaylist(){return window.studyFlow?.getSnapshot?.().settings?.youtubePlaylist||null;}
 function setStatus(message){statusNode.textContent=message;}
+function playlistPageUrl(selection){
+  const url=new URL('https://www.youtube.com/playlist');
+  url.searchParams.set('list',selection.id);
+  return url.toString();
+}
 function showSavedPlaylist(){
   const selection=selectedPlaylist();
   if(!currentUser||!selection?.id){player.src='';playerWrap.hidden=true;openPlaylistLink.hidden=true;return;}
+  openPlaylistLink.href=playlistPageUrl(selection);
+  openPlaylistLink.hidden=false;
+  if(selection.privacy!=='public'&&selection.privacy!=='unlisted'){
+    if(youtubeAccessToken){void loadPlaylist(selection,youtubeAccessToken);return;}
+    player.src='';playerWrap.hidden=true;
+    connectButton.textContent='重新載入播放清單';
+    setStatus('請重新連結 YouTube，確認清單權限並載入可嵌入的歌曲。');
+    return;
+  }
   const url=new URL('https://www.youtube.com/embed');
   url.searchParams.set('listType','playlist');
   url.searchParams.set('list',selection.id);
   url.searchParams.set('playsinline','1');
   player.src=url.toString();
-  const playlistUrl=new URL('https://www.youtube.com/playlist');
-  playlistUrl.searchParams.set('list',selection.id);
-  openPlaylistLink.href=playlistUrl.toString();
-  openPlaylistLink.hidden=false;
   player.title=`YouTube 播放清單：${selection.title||'已選播放清單'}`;
   playerWrap.hidden=false;
   connectButton.textContent='更換播放清單';
 }
+async function youtubeApiRequest(resource,params,accessToken){
+  const response=await fetch(`https://www.googleapis.com/youtube/v3/${resource}?${params}`,{headers:{Authorization:`Bearer ${accessToken}`}});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(apiErrorMessage(response,payload));
+  return payload;
+}
+async function fetchPlayableVideoIds(accessToken,playlistId){
+  const videoIds=[];let pageToken='';
+  do{
+    const params=new URLSearchParams({part:'snippet,contentDetails',playlistId,maxResults:'50'});
+    if(pageToken)params.set('pageToken',pageToken);
+    const payload=await youtubeApiRequest('playlistItems',params,accessToken);
+    for(const item of payload.items||[]){
+      const id=item.contentDetails?.videoId||item.snippet?.resourceId?.videoId;
+      if(id)videoIds.push(id);
+    }
+    pageToken=payload.nextPageToken||'';
+  }while(pageToken&&videoIds.length<2500);
+  const statuses=new Map();
+  for(let index=0;index<videoIds.length;index+=50){
+    const params=new URLSearchParams({part:'status',id:videoIds.slice(index,index+50).join(',')});
+    const payload=await youtubeApiRequest('videos',params,accessToken);
+    for(const video of payload.items||[])statuses.set(video.id,video.status||{});
+  }
+  return [...new Set(videoIds)].filter(id=>{
+    const status=statuses.get(id);
+    return status?.embeddable===true&&(status.privacyStatus==='public'||status.privacyStatus==='unlisted');
+  }).slice(0,50);
+}
+async function loadPlaylist(item,accessToken){
+  const loadId=++playerLoadId;
+  openPlaylistLink.href=playlistPageUrl(item);
+  openPlaylistLink.hidden=false;
+  connectButton.textContent='更換播放清單';
+  try{
+    let url;
+    let playableCount=0;
+    if(item.privacy==='private'){
+      if(!accessToken){player.src='';playerWrap.hidden=true;setStatus('私人清單請重新連結 YouTube，載入其中允許嵌入的歌曲。');return;}
+      player.src='';playerWrap.hidden=true;setStatus('正在檢查清單中可嵌入的歌曲…');
+      const videoIds=await fetchPlayableVideoIds(accessToken,item.id);
+      if(loadId!==playerLoadId||!currentUser||selectedPlaylist()?.id!==item.id)return;
+      if(!videoIds.length){setStatus('這個清單沒有可在 StudyFlow 內嵌播放的歌曲，請用下方連結在 YouTube 播放。');return;}
+      playableCount=videoIds.length;
+      url=new URL(`https://www.youtube.com/embed/${encodeURIComponent(videoIds[0])}`);
+      if(videoIds.length>1)url.searchParams.set('playlist',videoIds.slice(1).join(','));
+    }else{
+      url=new URL('https://www.youtube.com/embed');
+      url.searchParams.set('listType','playlist');
+      url.searchParams.set('list',item.id);
+    }
+    url.searchParams.set('playsinline','1');
+    player.src=url.toString();
+    player.title=`YouTube 播放清單：${item.title||'已選播放清單'}`;
+    playerWrap.hidden=false;
+    setStatus(playableCount?`目前播放清單：${item.title} · 找到 ${playableCount} 首可內嵌播放的歌曲`:`目前播放清單：${item.title||'已選播放清單'}`);
+  }catch(error){
+    if(loadId!==playerLoadId)return;
+    console.warn('Could not load playable YouTube videos',error);
+    player.src='';playerWrap.hidden=true;
+    setStatus(error.message||'目前無法載入播放清單影片，請改在 YouTube 開啟。');
+  }
+}
 function updateAccount(user){
+  const previousUserId=currentUser?.uid||null;
+  const nextUserId=user?.uid||null;
+  if(previousUserId!==nextUserId){youtubeAccessToken=null;playerLoadId++;}
   currentUser=user||null;
   connectButton.disabled=!currentUser;
   if(!currentUser){
@@ -44,7 +122,7 @@ function updateAccount(user){
   const selection=selectedPlaylist();
   if(selection?.id){
     showSavedPlaylist();
-    setStatus(`目前播放清單：${selection.title||'已選播放清單'}`);
+    if(selection.privacy==='public'||selection.privacy==='unlisted')setStatus(`目前播放清單：${selection.title||'已選播放清單'}`);
   }else{
     connectButton.textContent='選擇 YouTube 播放清單';
     setStatus('連結帳戶後，從你的 YouTube 播放清單中選一份。');
@@ -88,7 +166,11 @@ function renderPlaylistOptions(items){
   const chosen=selectedPlaylist();
   playlistSelect.value=chosen?.id&&items.some(item=>item.id===chosen.id)?chosen.id:'';
   if(!items.length)setStatus('這個 YouTube 帳戶目前沒有可選的播放清單。');
-  else setStatus(`找到 ${items.length} 個播放清單，請選一份開始播放。`);
+  else if(playlistSelect.value){
+    const item=items.find(playlist=>playlist.id===playlistSelect.value);
+    window.studyFlow?.setSetting?.('youtubePlaylist',{id:item.id,title:item.title,privacy:item.privacy});
+    void loadPlaylist(item,youtubeAccessToken);
+  }else setStatus(`找到 ${items.length} 個播放清單，請選一份開始播放。`);
 }
 connectButton.addEventListener('click',async()=>{
   if(!authContext?.auth?.currentUser){setStatus('請先登入 StudyFlow，再連結 YouTube。');return;}
@@ -99,6 +181,7 @@ connectButton.addEventListener('click',async()=>{
     const result=await authContext.sdk.reauthenticateWithPopup(authContext.auth.currentUser,provider);
     const credential=authContext.sdk.GoogleAuthProvider.credentialFromResult(result);
     if(!credential?.accessToken)throw new Error('Google 未提供 YouTube 唯讀權杖，請再試一次。');
+    youtubeAccessToken=credential.accessToken;
     setStatus('正在讀取你的播放清單…');
     const items=await fetchPlaylists(credential.accessToken);
     renderPlaylistOptions(items);
@@ -109,9 +192,9 @@ connectButton.addEventListener('click',async()=>{
 });
 playlistSelect.addEventListener('change',()=>{
   const item=playlists.find(playlist=>playlist.id===playlistSelect.value);
-  if(!item){window.studyFlow?.setSetting?.('youtubePlaylist',null);player.src='';playerWrap.hidden=true;openPlaylistLink.hidden=true;setStatus('請選一份播放清單。');return;}
-  window.studyFlow?.setSetting?.('youtubePlaylist',{id:item.id,title:item.title});
-  showSavedPlaylist();setStatus(`目前播放清單：${item.title}`);
+  if(!item){playerLoadId++;window.studyFlow?.setSetting?.('youtubePlaylist',null);player.src='';playerWrap.hidden=true;openPlaylistLink.hidden=true;setStatus('請選一份播放清單。');return;}
+  window.studyFlow?.setSetting?.('youtubePlaylist',{id:item.id,title:item.title,privacy:item.privacy});
+  void loadPlaylist(item,youtubeAccessToken);
 });
 
 authContext=await studyFlowAuthReady;
