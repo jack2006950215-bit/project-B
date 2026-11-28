@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=desktop-pet-20261128-2">
+  <link rel="stylesheet" href="./styles.css?v=desktop-pet-20261128-3">
 </head>
 <body>
 <div class="app-shell">
@@ -88,10 +88,10 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <aside id="studyBuddy" class="study-buddy" aria-label="拾光小夥伴">
   <div id="buddyBubble" class="buddy-bubble" role="status" aria-live="polite" hidden></div>
-  <button id="buddyButton" class="buddy-button" type="button" aria-label="和小拾說話" aria-describedby="buddyBubble">
+  <button id="buddyButton" class="buddy-button" type="button" aria-label="和桌面小助手互動" aria-describedby="buddyBubble">
     <div id="buddyCharacter" class="buddy-character" data-pet="xiaoshi" aria-hidden="true"></div>
-    <span class="buddy-name">小拾</span>
   </button>
+  <span id="petPebble" class="pet-pebble" aria-hidden="true" hidden></span>
 </aside>
 <template id="buddyArtXiaoshi">
 <svg viewBox="0 0 120 138" xmlns="http://www.w3.org/2000/svg">
@@ -109,33 +109,11 @@
   <path class="buddy-star" d="M28 36L30 41L35 43L30 45L28 50L26 45L21 43L26 41Z"/>
 </svg>
 </template>
-<template id="buddyArtFeibi">
-<svg viewBox="0 0 120 138" xmlns="http://www.w3.org/2000/svg">
-  <ellipse class="buddy-shadow" cx="60" cy="131" rx="33" ry="6"/>
-  <path class="buddy-long-hair" d="M31 48Q23 22 48 18Q73 9 89 28Q101 45 94 79L101 111Q96 121 84 113L78 91H42L35 116Q23 122 18 111L27 77Z"/>
-  <path class="buddy-feibi-cape" d="M38 86Q27 91 25 116L42 123L60 114L78 123L95 115Q92 94 80 86L68 101H52Z"/>
-  <path class="buddy-feibi-coat" d="M44 85L60 100L76 85L84 94L77 123L60 115L43 123L36 94Z"/>
-  <path class="buddy-feibi-collar" d="M48 87L60 101L72 87L67 104L60 111L53 104Z"/>
-  <path class="buddy-feibi-book" d="M73 101Q84 97 92 103L92 119Q82 115 73 121Z"/>
-  <path class="buddy-feibi-face" d="M32 48Q32 24 60 24Q87 24 88 51L85 73Q80 91 60 94Q40 92 35 74Z"/>
-  <ellipse class="buddy-feibi-eye-white" cx="46" cy="62" rx="10" ry="12"/><ellipse class="buddy-feibi-eye-white" cx="73" cy="62" rx="10" ry="12"/>
-  <ellipse class="buddy-feibi-eye" cx="47" cy="65" rx="7" ry="9"/><ellipse class="buddy-feibi-eye" cx="72" cy="65" rx="7" ry="9"/>
-  <circle class="buddy-feibi-highlight" cx="49" cy="61" r="3"/><circle class="buddy-feibi-highlight" cx="74" cy="61" r="3"/>
-  <path class="buddy-feibi-fringe" d="M31 51Q27 31 43 23Q59 14 75 23Q87 30 89 49Q79 42 71 38Q61 52 34 55Z"/>
-  <path class="buddy-feibi-blush" d="M34 72Q40 68 45 72M76 72Q81 68 86 71"/><path class="buddy-feibi-smile" d="M55 76Q60 81 66 76"/>
-  <path class="buddy-feibi-hairclip" d="M77 36L83 29L90 36L83 42Z"/><circle class="buddy-feibi-clip-dot" cx="83" cy="35.5" r="1.5"/>
-  <path class="buddy-feibi-hair-shine" d="M33 67Q27 82 30 99M89 69Q94 85 91 101"/>
-  <path class="buddy-feibi-hat-brim" d="M13 37Q22 12 59 13Q93 13 107 37Q109 47 98 49Q60 39 21 50Q11 47 13 37Z"/>
-  <path class="buddy-feibi-hat-crown" d="M30 31Q30 12 60 10Q88 11 92 32L85 40Q60 31 34 41Z"/>
-  <path class="buddy-feibi-hat-band" d="M32 30Q60 21 89 31L87 37Q60 29 34 38Z"/>
-  <path class="buddy-feibi-arm" d="M37 96Q28 91 23 101L20 111Q22 117 27 113L40 105M83 96Q92 91 98 101L101 111Q99 117 94 113L81 105"/>
-  <path class="buddy-feibi-star" d="M28 42L30 47L35 49L30 51L28 56L26 51L21 49L26 47Z"/>
-</svg>
-</template>
-<script type="module" src="./app.js?v=desktop-pet-20261128-2"></script>
+
+<script type="module" src="./app.js?v=desktop-pet-20261128-3"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js"></script>
 <script type="module" src="./youtube.js?v=widgets-save-20261128-2"></script>
-<script type="module" src="./mascot.js?v=desktop-pet-20261128-2"></script>
+<script type="module" src="./mascot.js?v=desktop-pet-20261128-3"></script>
 </body></html>

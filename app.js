@@ -36,6 +36,8 @@ function packWidgetPositions(order,sizes) {
 const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week',companionPet:'xiaoshi',companionPosition:null}});
 let state = defaultState();
 let currentUser = null;
+let renderedCompanionPet='';
+let renderedCompanionPosition;
 let selectedDate = new Date(); selectedDate.setHours(12,0,0,0);
 let calendarCursor = new Date(selectedDate);
 let timer = {remaining:25*60, startedAt:null, originalMinutes:25, taskId:''};
@@ -292,8 +294,8 @@ function renderPetSettings() {
   const selected=state.settings.companionPet||'xiaoshi';
   const pets=[{id:'xiaoshi',name:'小拾',description:'陪你慢慢讀書、完成每一小步。',symbol:'拾',className:'xiaoshi'},{id:'feibi',name:'菲比啾比',description:'星光帽子與紫色眼眸的桌面夥伴。',symbol:'✦',className:'feibi'}];
   $('#petSelector').innerHTML=pets.map(pet=>`<label class="pet-choice ${selected===pet.id?'selected':''}"><input type="radio" name="companionPet" value="${pet.id}" ${selected===pet.id?'checked':''}><span class="pet-choice-avatar pet-avatar-${pet.className}" aria-hidden="true">${pet.symbol}</span><span class="pet-choice-copy"><strong>${pet.name}</strong><small>${pet.description}</small></span><span class="pet-choice-check" aria-hidden="true">✓</span></label>`).join('');
-  window.dispatchEvent(new CustomEvent('studyflow:pet-change',{detail:{pet:selected}}));
-  window.dispatchEvent(new CustomEvent('studyflow:pet-position-change',{detail:{position:state.settings.companionPosition}}));
+  if(renderedCompanionPet!==selected){window.dispatchEvent(new CustomEvent('studyflow:pet-change',{detail:{pet:selected}}));renderedCompanionPet=selected;}
+  if(renderedCompanionPosition!==state.settings.companionPosition){window.dispatchEvent(new CustomEvent('studyflow:pet-position-change',{detail:{position:state.settings.companionPosition}}));renderedCompanionPosition=state.settings.companionPosition;}
 }
 function renderRecoveryPanels() {
   $('#eventTrashCount').textContent=state.deletedEvents.length;

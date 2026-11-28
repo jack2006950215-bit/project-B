@@ -2,7 +2,7 @@ const button = document.querySelector('#buddyButton');
 const bubble = document.querySelector('#buddyBubble');
 const buddy = document.querySelector('#studyBuddy');
 const character = document.querySelector('#buddyCharacter');
-const nameBadge = buddy.querySelector('.buddy-name');
+const pebble = document.querySelector('#petPebble');
 
 const petDetails = {
   xiaoshi: {
@@ -25,24 +25,82 @@ const petDetails = {
   }
 };
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let currentPet = '';
 let greetingIndex = 0;
 let bubbleTimer;
 let cheerTimer;
+let walkTimer;
+let eventTimer;
 let companionPosition = null;
 let dragState = null;
 let suppressNextClick = false;
+let lastInteractionAt = Date.now();
+
+function clearPlayTimers() {
+  clearTimeout(walkTimer);
+  clearTimeout(eventTimer);
+}
+
+function scheduleWalk(delay = 4000 + Math.random() * 4500) {
+  clearTimeout(walkTimer);
+  if (currentPet !== 'feibi' || reduceMotion || document.hidden) return;
+  walkTimer = setTimeout(() => {
+    if (Date.now() - lastInteractionAt < 2500 || buddy.matches('.is-falling,.is-kicking,.is-celebrating')) {
+      scheduleWalk(2500 + Math.random() * 2500);
+      return;
+    }
+    walkToRandomSpot();
+  }, delay);
+}
+
+function scheduleRandomEvent(delay = 22000 + Math.random() * 26000) {
+  clearTimeout(eventTimer);
+  if (currentPet !== 'feibi' || reduceMotion || document.hidden) return;
+  eventTimer = setTimeout(() => {
+    if (Date.now() - lastInteractionAt < 2500 || buddy.matches('.is-falling,.is-kicking,.is-celebrating')) {
+      scheduleRandomEvent(5000 + Math.random() * 5000);
+      return;
+    }
+    triggerRandomEvent(Math.random() < 0.48 ? 'fall' : 'kick');
+  }, delay);
+}
+
+function freezeWalk() {
+  if (!buddy.classList.contains('is-walking')) return;
+  const left = buddy.getBoundingClientRect().left;
+  buddy.style.transition = 'none';
+  buddy.style.left = `${left}px`;
+  void buddy.offsetWidth;
+  buddy.style.removeProperty('transition');
+  buddy.classList.remove('is-walking');
+}
 
 function applyPet(pet) {
   const nextPet = petDetails[pet] ? pet : 'xiaoshi';
   if (nextPet === currentPet && character.childElementCount) return;
+  clearPlayTimers();
+  freezeWalk();
+  buddy.classList.remove('is-falling','is-kicking','is-celebrating','is-tapped');
+  pebble.hidden = true;
   currentPet = nextPet;
-  character.replaceChildren(document.querySelector(`#buddyArt${currentPet === 'feibi' ? 'Feibi' : 'Xiaoshi'}`).content.cloneNode(true));
+  if (currentPet === 'feibi') {
+    const image = document.createElement('img');
+    image.className = 'pet-feibi-image';
+    image.src = './assets/pets/feibi.png?v=feibi-cutout-20261128-1';
+    image.alt = '';
+    image.draggable = false;
+    character.replaceChildren(image);
+  } else {
+    character.replaceChildren(document.querySelector('#buddyArtXiaoshi').content.cloneNode(true));
+  }
   character.dataset.pet = currentPet;
-  nameBadge.textContent = petDetails[currentPet].name;
-  button.setAttribute('aria-label', `和${petDetails[currentPet].name}說話`);
-  button.title = '按住拖曳可沿頁面底部移動；點擊可聊天';
+  button.setAttribute('aria-label', `和${petDetails[currentPet].name}互動`);
   greetingIndex = 0;
+  if (currentPet === 'feibi') {
+    scheduleWalk(4500);
+    scheduleRandomEvent(18000 + Math.random() * 10000);
+  }
 }
 
 function applyPosition(value) {
@@ -70,18 +128,90 @@ function speak(message, { celebrate = false, duration = 3600 } = {}) {
   if (celebrate) cheerTimer = setTimeout(() => buddy.classList.remove('is-celebrating'), 1200);
 }
 
+function setLeft(left) {
+  const maxLeft = Math.max(0, window.innerWidth - buddy.offsetWidth);
+  const position = Math.max(0, Math.min(maxLeft, left));
+  buddy.style.right = 'auto';
+  buddy.style.left = `${position}px`;
+  buddy.classList.toggle('is-left',position<maxLeft/2);
+  companionPosition = maxLeft ? position/maxLeft : 0;
+}
+
+function walkToRandomSpot() {
+  const maxLeft = Math.max(0, window.innerWidth - buddy.offsetWidth);
+  if (maxLeft < 24) return scheduleWalk(5000);
+  const startLeft = buddy.getBoundingClientRect().left;
+  const nextLeft = Math.random() * maxLeft;
+  const travel = Math.abs(nextLeft - startLeft);
+  if (travel < Math.min(90,maxLeft*.18)) return scheduleWalk(2500 + Math.random()*2500);
+  const duration = Math.min(4800,Math.max(1600,travel*7));
+  buddy.style.setProperty('--pet-walk-duration',`${duration}ms`);
+  setLeft(startLeft);
+  buddy.classList.toggle('is-facing-left',nextLeft<startLeft);
+  void buddy.offsetWidth;
+  buddy.classList.add('is-walking');
+  requestAnimationFrame(() => { buddy.style.left = `${nextLeft}px`; });
+  walkTimer = setTimeout(() => {
+    buddy.classList.remove('is-walking');
+    setLeft(nextLeft);
+    scheduleWalk(4000 + Math.random()*5000);
+  },duration+100);
+}
+
+function stopWalkForEvent() {
+  freezeWalk();
+  clearTimeout(walkTimer);
+}
+
+function triggerRandomEvent(kind) {
+  stopWalkForEvent();
+  buddy.classList.remove('is-kicking','is-falling','is-celebrating');
+  if (kind === 'fall') {
+    buddy.classList.add('is-falling');
+    speak(['哎呀，跌了一跤！','唔！帽子差點飛走了。','踩空了……我馬上站起來！'][Math.floor(Math.random()*3)],{duration:2800});
+    setTimeout(() => buddy.classList.remove('is-falling'),1300);
+  } else {
+    pebble.style.setProperty('--pebble-shift',Math.random()<.5?'-48px':'48px');
+    pebble.hidden = false;
+    buddy.classList.add('is-kicking');
+    speak(['踢到小石頭了！','小石頭，陪我玩一下吧。','咻！把石頭踢遠一點。'][Math.floor(Math.random()*3)],{duration:2800});
+    setTimeout(() => {buddy.classList.remove('is-kicking');pebble.hidden=true;},1150);
+  }
+  scheduleWalk(4500 + Math.random()*3500);
+  scheduleRandomEvent(26000 + Math.random()*30000);
+}
+
+function noteInteraction() {
+  lastInteractionAt = Date.now();
+  clearPlayTimers();
+}
+
+function resumeAfterPageActivity() {
+  lastInteractionAt = Date.now();
+  clearPlayTimers();
+  scheduleWalk(7000);
+  scheduleRandomEvent(24000 + Math.random()*14000);
+}
+
 button.addEventListener('click', () => {
   if (suppressNextClick) {
     suppressNextClick = false;
     return;
   }
+  noteInteraction();
   const greetings = petDetails[currentPet].greetings;
   speak(greetings[greetingIndex]);
   greetingIndex = (greetingIndex + 1) % greetings.length;
+  buddy.classList.add('is-tapped');
+  setTimeout(() => buddy.classList.remove('is-tapped'),650);
+  scheduleWalk(5000 + Math.random()*3000);
+  scheduleRandomEvent(20000 + Math.random()*20000);
 });
 
 button.addEventListener('pointerdown', event => {
   if (event.button !== 0) return;
+  noteInteraction();
+  freezeWalk();
   const rect = buddy.getBoundingClientRect();
   dragState = {pointerId:event.pointerId,startX:event.clientX,offsetX:event.clientX-rect.left,left:rect.left,moved:false};
   button.setPointerCapture(event.pointerId);
@@ -93,43 +223,50 @@ button.addEventListener('pointermove', event => {
   buddy.classList.add('is-dragging');
   const maxLeft = Math.max(0, window.innerWidth - buddy.offsetWidth);
   dragState.left = Math.max(0, Math.min(maxLeft, event.clientX-dragState.offsetX));
-  buddy.style.right = 'auto';
-  buddy.style.left = `${dragState.left}px`;
-  buddy.classList.toggle('is-left',dragState.left<maxLeft/2);
+  setLeft(dragState.left);
   event.preventDefault();
 });
 
 function finishDrag(event) {
   if (!dragState || dragState.pointerId !== event.pointerId) return;
   if (dragState.moved) {
-    const maxLeft = Math.max(1, window.innerWidth-buddy.offsetWidth);
+    const maxLeft = Math.max(1,window.innerWidth-buddy.offsetWidth);
     companionPosition = Math.max(0,Math.min(1,dragState.left/maxLeft));
     suppressNextClick = true;
     window.studyFlow?.setSetting?.('companionPosition',companionPosition);
-    setTimeout(() => { suppressNextClick = false; }, 250);
+    setTimeout(() => { suppressNextClick = false; },250);
   }
   dragState = null;
   buddy.classList.remove('is-dragging');
+  scheduleWalk(5000 + Math.random()*3000);
+  scheduleRandomEvent(20000 + Math.random()*20000);
 }
 
-button.addEventListener('pointerup', finishDrag);
-button.addEventListener('pointercancel', finishDrag);
-
-window.addEventListener('studyflow:pet-change', event => applyPet(event.detail?.pet));
-window.addEventListener('studyflow:pet-position-change', event => applyPosition(event.detail?.position));
-window.addEventListener('resize', () => applyPosition(companionPosition));
-
-window.addEventListener('studyflow:task-completed', event => {
+button.addEventListener('pointerup',finishDrag);
+button.addEventListener('pointercancel',finishDrag);
+window.addEventListener('studyflow:pet-change',event => applyPet(event.detail?.pet));
+window.addEventListener('studyflow:pet-position-change',event => applyPosition(event.detail?.position));
+window.addEventListener('resize',() => applyPosition(companionPosition));
+window.addEventListener('studyflow:task-completed',event => {
   const title = String(event.detail?.title || '任務').trim();
-  const shortTitle = title.length > 26 ? `${title.slice(0, 25)}…` : title;
-  speak(`「${shortTitle}」完成了！做得好，再休息一下吧。`, { celebrate: true, duration: 5200 });
+  if (currentPet === 'feibi') {freezeWalk();clearTimeout(walkTimer);}
+  speak(`「${title.slice(0,24)}${title.length>24?'…':''}」完成了！做得好。`,{celebrate:true,duration:4200});
+  if (currentPet === 'feibi') scheduleWalk(5000);
 });
+
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden) {clearPlayTimers();freezeWalk();return;}
+  scheduleWalk(3000);
+  scheduleRandomEvent(18000 + Math.random()*12000);
+});
+document.addEventListener('pointerdown',event => {if(!buddy.contains(event.target))resumeAfterPageActivity();},{passive:true});
+document.addEventListener('keydown',resumeAfterPageActivity);
+window.addEventListener('wheel',resumeAfterPageActivity,{passive:true});
 
 applyPet(window.studyFlow?.getSnapshot?.().settings?.companionPet || 'xiaoshi');
 applyPosition(window.studyFlow?.getSnapshot?.().settings?.companionPosition ?? null);
 
-// A single quiet hello introduces the companion without interrupting page load.
 setTimeout(() => {
   if (!bubble.hidden) return;
-  speak(`嗨，我是${petDetails[currentPet].name}！點我聊聊天吧。`, { duration: 4000 });
-}, 1100);
+  speak(`嗨，我是${petDetails[currentPet].name}！點我聊聊天吧。`,{duration:4000});
+},1100);
