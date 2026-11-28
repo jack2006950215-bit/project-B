@@ -148,9 +148,9 @@ function layoutRect(layout,key){const size=layout.widgetSizes[key]||defaultWidge
 function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
 function resolveDashboardCollisions(layout){const ordered=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)),spacers=layout.dashboardSpacers||[];for(let pass=0;pass<ordered.length+spacers.length;pass++){let changed=false;for(let i=0;i<ordered.length;i++){const key=ordered[i],rect=layoutRect(layout,key);for(const spacer of spacers){if(rectsOverlap(rect,spacer)){rect.y=Math.ceil((spacer.y+spacer.h+12)/20)*20;changed=true;}}for(let j=0;j<i;j++){const prior=layoutRect(layout,ordered[j]);if(rectsOverlap(rect,prior)){rect.y=Math.ceil((prior.y+prior.h+12)/20)*20;changed=true;}}layout.widgetPositions[key]={x:rect.x,y:rect.y};}if(!changed)break;}}
 function renderDashboardCanvas(){
-  const layout=activeDashboardLayout(),{grid,gap,column}=dashboardColumnMetrics(),mobile=matchMedia('(max-width: 760px)').matches;
-  let stackY=0,maxY=0;
-  for(const key of layout.dashboardOrder){const el=$(`.widget[data-widget="${key}"]`,grid);if(!el||el.hidden)continue;const rect=layoutRect(layout,key),x=mobile?0:rect.x,w=mobile?12:rect.w,y=mobile?stackY:rect.y,h=rect.h;el.style.left=`${x*(column+gap)}px`;el.style.top=`${y}px`;el.style.width=`${w*column+(w-1)*gap}px`;el.style.height=`${h}px`;maxY=Math.max(maxY,y+h);if(mobile)stackY+=h+12;}
+  const layout=activeDashboardLayout(),{grid,gap,column}=dashboardColumnMetrics();
+  let maxY=0;
+  for(const key of layout.dashboardOrder){const el=$(`.widget[data-widget="${key}"]`,grid);if(!el||el.hidden)continue;const rect=layoutRect(layout,key);el.style.left=`${rect.x*(column+gap)}px`;el.style.top=`${rect.y}px`;el.style.width=`${rect.w*column+(rect.w-1)*gap}px`;el.style.height=`${rect.h}px`;maxY=Math.max(maxY,rect.y+rect.h);}
   const spacers=grid.querySelector('.dashboard-spacers');if(spacers)spacers.remove();
   if(dashboardEditing){const layer=document.createElement('div');layer.className='dashboard-spacers';layer.setAttribute('aria-label','透明留白欄位');const visible=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)).map(key=>layoutRect(layout,key));const spacerRects=(layout.dashboardSpacers||[]).map(s=>({x:s.x,y:s.y,w:s.w,h:s.h}));
     for(let y=0;y<Math.max(400,maxY+160);y+=160)for(let x=0;x<12;x+=3){const rect={x,y:y,w:3,h:160};if(visible.some(r=>rectsOverlap(rect,r))||spacerRects.some(r=>rectsOverlap(rect,r)))continue;const slot=document.createElement('button');slot.type='button';slot.className='dashboard-slot';slot.dataset.spacerAdd=`${x}:${y}`;slot.textContent='＋ 留白';slot.style.left=`${x*(column+gap)}px`;slot.style.top=`${y}px`;slot.style.width=`${3*column+2*gap}px`;slot.style.height='160px';layer.append(slot);}
@@ -295,18 +295,18 @@ function initEvents() {
     const key=(drag||resize).dataset.widgetDrag||(drag||resize).dataset.widgetResize,widget=$(`.widget[data-widget="${key}"]`);if(!widget)return;
     e.preventDefault();
     const layout=activeDashboardLayout(),pos=layoutRect(layout,key),size=layout.widgetSizes[key],{column,gap}=dashboardColumnMetrics();
-    if(drag){widgetPointerAction={type:'move',widget,key,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startX:pos.x,startY:matchMedia('(max-width: 760px)').matches?(parseFloat(widget.style.top)||0):pos.y,column,gap};widget.classList.add('widget-dragging');}
+    if(drag){widgetPointerAction={type:'move',widget,key,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startX:pos.x,startY:pos.y,column,gap};widget.classList.add('widget-dragging');}
     else {widgetPointerAction={type:'resize',widget,key,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startW:size.w,startH:size.h,column,gap};widget.classList.add('widget-resizing');}
   });
   $('#widgetLibrary').addEventListener('pointerdown',e=>{const tile=e.target.closest('[data-library-drag]');if(!dashboardEditing||!tile||e.button!==0)return;widgetPointerAction={type:'library',key:tile.dataset.libraryDrag,pointerId:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
   document.addEventListener('pointermove',e=>{
     const action=widgetPointerAction;if(!action||action.pointerId!==e.pointerId)return;
     if(action.type==='resize'){
-      const mobile=matchMedia('(max-width: 760px)').matches;updateWidgetSize(action.key,{w:mobile?action.startW:action.startW+Math.round((e.clientX-action.x)/(action.column+action.gap)),h:action.startH+Math.round((e.clientY-action.y)/20)*20});
+      updateWidgetSize(action.key,{w:action.startW+Math.round((e.clientX-action.x)/(action.column+action.gap)),h:action.startH+Math.round((e.clientY-action.y)/20)*20});
       return;
     }
     if(action.type==='library'){if(Math.hypot(e.clientX-action.x,e.clientY-action.y)>8)action.moved=true;return;}
-    if(action.type==='move'){const layout=activeDashboardLayout(),rect=dashboard.getBoundingClientRect(),mobile=matchMedia('(max-width: 760px)').matches;const y=Math.max(0,Math.round((action.startY+e.clientY-action.y)/20)*20);if(mobile){const visible=layout.dashboardOrder.filter(k=>!layout.hiddenWidgets.includes(k)&&k!==action.key),targetY=y+layout.widgetSizes[action.key].h/2;let index=visible.findIndex(k=>{const item=$(`.widget[data-widget="${k}"]`,dashboard);return item&&(parseFloat(item.style.top)||0)+layout.widgetSizes[k].h/2>targetY;});if(index<0)index=visible.length;visible.splice(index,0,action.key);layout.dashboardOrder=[...visible,...layout.dashboardOrder.filter(k=>layout.hiddenWidgets.includes(k))];}else{const x=Math.max(0,Math.min(12-layout.widgetSizes[action.key].w,Math.round((e.clientX-rect.left+dashboard.scrollLeft)/(action.column+action.gap)-layout.widgetSizes[action.key].w/2)));layout.widgetPositions[action.key]={x,y};}renderDashboardCanvas();return;}
+    if(action.type==='move'){const layout=activeDashboardLayout(),rect=dashboard.getBoundingClientRect();const x=Math.max(0,Math.min(12-layout.widgetSizes[action.key].w,Math.round((e.clientX-rect.left+dashboard.scrollLeft)/(action.column+action.gap)-layout.widgetSizes[action.key].w/2))),y=Math.max(0,Math.round((action.startY+e.clientY-action.y)/20)*20);layout.widgetPositions[action.key]={x,y};renderDashboardCanvas();return;}
     const item=activeDashboardLayout().dashboardSpacers.find(s=>s.id===action.id);if(!item)return;
     if(action.type==='spacer-move'){const rect=dashboard.getBoundingClientRect(),{column,gap}=dashboardColumnMetrics();item.x=Math.max(0,Math.min(9,Math.round(Math.round((e.clientX-rect.left+dashboard.scrollLeft)/(column+gap)-item.w/2)/3)*3));item.y=Math.max(0,Math.round((action.startY+e.clientY-action.y)/20)*20);}
     else {const {column,gap}=dashboardColumnMetrics();item.w=Math.max(3,Math.min(12-action.startX,action.startW+Math.round((e.clientX-action.x)/(column+gap))));item.h=Math.max(80,Math.min(1200,Math.round((action.startH+e.clientY-action.y)/20)*20));}
