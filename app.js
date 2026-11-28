@@ -173,6 +173,7 @@ function taskMarkup(task,{compact=false}={}) {
 }
 function agendaMarkup(item) { const r=item.record; return `<div class="agenda-item ${item.color==='task'?'task-violet':r.color?'':'event-gold'}"><div class="agenda-time">${esc(item.time)}${r.end?` - ${esc(r.end)}`:''}</div><span class="agenda-marker"></span><div class="agenda-copy"><b>${esc(item.title)}</b><small>${esc(item.meta||'')}</small>${item.type==='event'?`<div class="task-actions"><button class="mini-action" data-edit-event="${esc(r.id)}">編輯</button><button class="mini-action" data-delete-event="${esc(r.id)}">移至垃圾桶</button></div>`:''}</div></div>`; }
 function renderDashboard() {
+  const pageScrollY=window.scrollY,widgetScrollTops=new Map($$('.widget',$('#dashboardGrid')).map(el=>[el.dataset.widget,el.scrollTop]));
   const layout=activeDashboardLayout();
   const today=dayKey(),openTasks=state.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'').localeCompare(b.time||''));
   const size=key=>layout.widgetSizes[key]||defaultWidgetSizes()[key];
@@ -194,13 +195,16 @@ function renderDashboard() {
   const week=weekSessions(); renderCategoryChart($('#homeCategoryChart'),week);
   renderTimeTimeline();
   const grid=$('#dashboardGrid'); const widgets=new Map($$('.widget',grid).map(el=>[el.dataset.widget,el]));
-  layout.dashboardOrder.forEach(key=>{const el=widgets.get(key);if(el)grid.append(el)});
+  const currentOrder=[...widgets.keys()],desiredOrder=[...layout.dashboardOrder,...currentOrder.filter(key=>!layout.dashboardOrder.includes(key))];
+  if(currentOrder.some((key,index)=>key!==desiredOrder[index]))desiredOrder.forEach(key=>{const el=widgets.get(key);if(el)grid.append(el)});
   widgets.forEach((el,key)=>{const visible=layout.dashboardOrder.includes(key)&&!layout.hiddenWidgets.includes(key),locked=(layout.lockedWidgets||[]).includes(key);el.hidden=!visible;const dimensions=size(key);el.style.setProperty('--widget-columns',dimensions.w);el.style.setProperty('--widget-height',`${dimensions.h}px`);el.classList.toggle('widget-locked',locked);ensureWidgetControls(el,key,locked);el.querySelector('.widget-lock-badge').hidden=!locked;applyWidgetStyle(el,key,layout.widgetStyles?.[key]);if(layout.widgetStyles?.[key]?.backgroundPhoto)void loadWidgetBackground(key);});
   renderDashboardCanvas();
   syncDashboardEditControls();
   renderWidgetLibrary();
   renderWidgetSettings();
   void renderDashboardPhoto();
+  widgets.forEach((el,key)=>{el.scrollTop=widgetScrollTops.get(key)||0;});
+  if(window.scrollY!==pageScrollY)window.scrollTo(0,pageScrollY);
 }
 const timeLabel=minute=>`${pad(Math.floor(minute/60))}:${pad(minute%60)}`;
 const snapQuarter=value=>Math.max(0,Math.min(1440,Math.round(value/15)*15));
@@ -221,14 +225,16 @@ function nextFreeTime(duration=30){
 }
 function renderTimeTimeline(){
   const widget=$('.widget[data-widget="timeTimeline"]');if(!widget)return;
+  const track=$('#timeTimelineTrack'),trackScrollTop=track?.scrollTop||0;
   const dateInput=$('#timeTimelineDate');if(dateInput&&dateInput.value!==timelineDate)dateInput.value=timelineDate;
   const entries=timelineEntries(),total=entries.reduce((sum,item)=>sum+item.durationMinutes,0),summary=$('#timeTimelineSummary');
   if(summary)summary.textContent=`已記錄 ${fmtMinutes(total)} · 尚有 ${fmtMinutes(1440-total)} 未記錄`;
   const shelf=$('#timeActivityShelf');if(shelf)shelf.innerHTML=state.settings.timeActivities.map(activity=>{const used=entries.filter(item=>item.activityId===activity.id).reduce((sum,item)=>sum+item.durationMinutes,0);return `<button type="button" class="time-activity-chip" data-time-activity="${esc(activity.id)}" style="--activity-color:${esc(activity.color)}" title="點一下快速加入 30 分鐘；也可拖到指定時間"><span>＋ ${esc(activity.name)}</span><small>${used?fmtMinutes(used):'未記錄'}</small></button>`}).join('');
-  const track=$('#timeTimelineTrack');if(!track)return;
+  if(!track)return;
   const hours=Array.from({length:24},(_,hour)=>`<span class="time-hour-label" style="top:${hour*60}px">${pad(hour)}:00</span>`).join('');
   const blocks=entries.map(item=>`<article class="time-entry ${item.durationMinutes<=30?'is-short':''}" data-time-entry="${esc(item.id)}" style="--entry-color:${esc(item.color)};top:${item.startMinute}px;height:${item.durationMinutes}px" title="${esc(item.title)} ${timeLabel(item.startMinute)}–${timeLabel(item.startMinute+item.durationMinutes)}"><b>${esc(item.title)}</b><small>${timeLabel(item.startMinute)}–${timeLabel(item.startMinute+item.durationMinutes)} · ${fmtMinutes(item.durationMinutes)}</small><button class="time-entry-delete" type="button" data-time-delete="${esc(item.id)}" aria-label="刪除${esc(item.title)}時段">×</button><span class="time-entry-resize" data-time-resize="${esc(item.id)}" aria-label="拖曳調整時長" title="拖曳調整時長"></span></article>`).join('');
   track.innerHTML=`<div class="time-hour-labels">${hours}</div><div class="time-track-line" role="group" aria-label="24 小時線性時間軸">${blocks}</div>`;
+  track.scrollTop=trackScrollTop;
 }
 function addTimelineEntry(activityId,startMinute=null,durationMinutes=30){
   const activity=state.settings.timeActivities.find(item=>item.id===activityId);if(!activity)return false;
