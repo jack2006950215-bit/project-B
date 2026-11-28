@@ -10,6 +10,7 @@ const fmtMinutes = value => { const mins = Math.max(0, Math.round(value || 0)); 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const palette = ['#65a68e','#e4b56f','#8c96c1','#df8c7e','#73a8c2','#a18bc0'];
 const widgetKeys=['focus','stats','tasks','agenda','analysis','reflection','music','clock','clockAnalog','photo'];
+const companionPetIds=['xiaoshi','feibi'];
 const defaultDashboardOrder=['focus','stats','tasks','agenda','analysis','reflection','music'];
 const defaultWidgetSizes=()=>({focus:{w:8,h:300},stats:{w:4,h:210},tasks:{w:6,h:320},agenda:{w:6,h:320},analysis:{w:6,h:240},reflection:{w:6,h:210},music:{w:12,h:400},clock:{w:4,h:180},clockAnalog:{w:4,h:300},photo:{w:6,h:320}});
 const widgetStylePresets={
@@ -32,7 +33,7 @@ function packWidgetPositions(order,sizes) {
   for(const key of order){const w=sizes[key]?.w||6,h=sizes[key]?.h||200;if(x+w>12){x=0;y=Math.ceil((y+rowHeight+16)/20)*20;rowHeight=0;}positions[key]={x,y};x+=w;rowHeight=Math.max(rowHeight,h);}
   return positions;
 }
-const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week'}});
+const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week',companionPet:'xiaoshi'}});
 let state = defaultState();
 let currentUser = null;
 let selectedDate = new Date(); selectedDate.setHours(12,0,0,0);
@@ -59,6 +60,7 @@ function normalize(input) {
   result.sessions=result.sessions.map(x=>({id:x.id||uid(),date:x.date||dayKey(),startedAt:x.startedAt||'',durationMinutes:Math.max(1,Math.round(Number(x.durationMinutes)||1)),taskId:x.taskId||'',courseId:x.courseId||'',category:x.category||'自主學習',note:String(x.note||'')}));
   result.courses=result.courses.filter(c=>c&&typeof c.name==='string').map((c,i)=>({id:c.id||uid(),name:c.name.slice(0,40),color:c.color||palette[i%palette.length]}));
   result.settings={...result.settings,...(s.settings||{})};
+  result.settings.companionPet=companionPetIds.includes(result.settings.companionPet)?result.settings.companionPet:'xiaoshi';
   const templateDefaults=defaultTaskTemplates(),savedTemplates=Array.isArray(s.settings?.taskTemplates)?s.settings.taskTemplates:templateDefaults;
   result.settings.taskTemplates=savedTemplates.map(t=>({id:String(t.id||uid()),title:String(t.title||'').trim().slice(0,100),category:String(t.category||'個人').slice(0,30),repeat:['none','daily','weekly','monthly'].includes(t.repeat)?t.repeat:'none',estimatedMinutes:Math.max(0,Math.min(1440,Math.round(Number(t.estimatedMinutes)||0)))})).filter(t=>t.title);
   if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...defaultDashboardOrder];
@@ -279,8 +281,15 @@ function renderAnalytics() {
 }
 function renderSettings() {
   renderWidgetSettings();
+  renderPetSettings();
   renderTaskTemplates();
   $('#courseList').innerHTML=state.courses.length?state.courses.map(c=>`<div class="course-row"><span><span class="tag" style="background:${esc(c.color)}22;color:${esc(c.color)}">●</span>${esc(c.name)}</span><button class="mini-action" data-delete-course="${esc(c.id)}">移除</button></div>`).join(''):'<div class="empty-state">新增課程後，可用來分類任務和專注時間。</div>';const deleted=[...state.deletedTasks.map(t=>({type:'task',id:t.id,title:t.title,meta:t.due||'無期限'})),...state.deletedEvents.map(e=>({type:'event',id:e.id,title:e.title,meta:e.date}))];$('#recoveryBin').innerHTML=deleted.length?deleted.map(x=>`<div class="course-row"><span>${esc(x.title)}<small class="muted">${x.type==='task'?'任務':'行程'} · ${esc(x.meta)}</small></span><button class="mini-action" data-restore-${x.type}="${esc(x.id)}">還原</button></div>`).join(''):'<div class="empty-state">垃圾桶目前是空的。</div>';
+}
+function renderPetSettings() {
+  const selected=state.settings.companionPet||'xiaoshi';
+  const pets=[{id:'xiaoshi',name:'小拾',description:'陪你慢慢讀書、完成每一小步。',symbol:'拾',className:'xiaoshi'},{id:'feibi',name:'菲比啾比',description:'星光帽子與紫色眼眸的桌面夥伴。',symbol:'✦',className:'feibi'}];
+  $('#petSelector').innerHTML=pets.map(pet=>`<label class="pet-choice ${selected===pet.id?'selected':''}"><input type="radio" name="companionPet" value="${pet.id}" ${selected===pet.id?'checked':''}><span class="pet-choice-avatar pet-avatar-${pet.className}" aria-hidden="true">${pet.symbol}</span><span class="pet-choice-copy"><strong>${pet.name}</strong><small>${pet.description}</small></span><span class="pet-choice-check" aria-hidden="true">✓</span></label>`).join('');
+  window.dispatchEvent(new CustomEvent('studyflow:pet-change',{detail:{pet:selected}}));
 }
 function renderRecoveryPanels() {
   $('#eventTrashCount').textContent=state.deletedEvents.length;
@@ -358,6 +367,7 @@ function initEvents() {
   $('#analysisRange').onchange=renderAnalytics;$('#taskCourseFilter').onchange=renderTaskList;$('#taskStatusFilter').onchange=renderTaskList;$('#taskSearch').oninput=renderTaskList;
   $('#courseForm').onsubmit=e=>{e.preventDefault();const name=$('#courseName').value.trim();if(!name)return;if(state.courses.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('這個課程已經新增過了。');return;}state.courses.push({id:uid(),name,color:palette[state.courses.length%palette.length]});$('#courseName').value='';persist();renderAll();};
   $('#taskTemplateForm').addEventListener('submit',saveTaskTemplate);$('#newTaskTemplate').onclick=()=>openTaskTemplateEditor();$('#taskTemplateCancel').onclick=resetTaskTemplateForm;
+  $('#petSelector').addEventListener('change',e=>{const pet=e.target.closest('input[name="companionPet"]')?.value;if(!companionPetIds.includes(pet)||state.settings.companionPet===pet)return;state.settings.companionPet=pet;persist();renderPetSettings();toast(`桌面小助手已切換為${pet==='feibi'?'菲比啾比':'小拾'}。`);});
   $('#taskTemplateList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-task-template]'),remove=e.target.closest('[data-delete-task-template]');if(edit){openTaskTemplateEditor(edit.dataset.editTaskTemplate);return;}if(remove){const id=remove.dataset.deleteTaskTemplate,template=state.settings.taskTemplates.find(item=>item.id===id);if(!template)return;state.settings.taskTemplates=state.settings.taskTemplates.filter(item=>item.id!==id);persist();renderSettings();resetTaskTemplateForm();toast('常用任務已刪除。');}});
   $('#editDashboard').onclick=()=>{beginDashboardEdit();renderDashboard();renderSettings();};
   $('#saveDashboardEdit').onclick=saveDashboardEdit;$('#cancelDashboardEdit').onclick=cancelDashboardEdit;

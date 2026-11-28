@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=study-buddy-20261128-1">
+  <link rel="stylesheet" href="./styles.css?v=desktop-pet-20261128-1">
 </head>
 <body>
 <div class="app-shell">
@@ -77,6 +77,7 @@
     <section id="page-settings" class="page" aria-labelledby="settingsTitle">
       <div class="page-heading"><div><p class="eyebrow">依照自己的習慣設定</p><h1 id="settingsTitle">設定與資料</h1><p class="muted">管理課程、首頁版面和你的資料。</p></div></div>
       <div class="settings-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">首頁個人化</span><h2>首頁模組</h2></div><button id="resetDashboard" class="link-button">恢復預設</button></div><p class="hint">可固定欄位位置並自訂文字、邊框、背景顏色或背景照片；完成後按版面編輯列的「儲存版面」。背景照片保存在這台裝置。</p><div id="widgetSettings" class="widget-settings"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">快速分類</span><h2>我的課程</h2></div></div><form id="courseForm" class="course-form"><input id="courseName" class="soft-input" maxlength="40" placeholder="例如：統計學" aria-label="課程名稱"><button class="primary-button" type="submit">新增</button></form><div id="courseList" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">舊版資料</span><h2>匯入舊版行程與待辦</h2></div></div><p class="muted">舊版網頁和此新版保留不同資料副本。匯入會複製瀏覽器中找到的資料，不會刪除舊資料。</p><div class="button-row"><button id="legacyImportButton" class="outline-button">掃描舊版本機資料</button><button id="legacyCloudImportButton" class="outline-button">匯入舊版雲端資料</button></div><div id="legacyImportList" class="legacy-import-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料保留</span><h2>垃圾桶與還原</h2></div></div><div id="recoveryBin" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料管理</span><h2>匯出或清除</h2></div></div><p class="muted">匯出個人資料備份。清除目前新版的本機資料與雲端資料前會再次確認。</p><div class="button-row"><button id="exportData" class="outline-button">下載備份 JSON</button><button id="clearData" class="danger-button">清除目前帳戶資料</button></div></section></div>
+      <section class="card pet-settings-card" aria-labelledby="petSettingsTitle"><div class="card-head"><div><span class="eyebrow">桌面陪伴</span><h2 id="petSettingsTitle">小助手角色</h2></div></div><p class="muted">選擇要在頁面陪伴你的桌面寵物。點擊角色可以聊天，完成任務時也會出現提示。</p><div id="petSelector" class="pet-selector" role="radiogroup" aria-label="選擇桌面小助手"></div></section>
       <section class="card task-template-card" aria-labelledby="taskTemplatesTitle"><div class="card-head"><div><span class="eyebrow">快速新增</span><h2 id="taskTemplatesTitle">常用任務</h2></div><button id="newTaskTemplate" class="outline-button" type="button">＋ 新增範本</button></div><p class="hint">建立常常重複的任務範本。選擇「每日複習」時會建立每日重複任務；一次性任務仍可直接輸入。</p><form id="taskTemplateForm" class="task-template-form"><input id="taskTemplateId" type="hidden"><label class="form-field"><span>任務名稱</span><input id="taskTemplateTitle" class="soft-input" maxlength="100" required placeholder="例如：洗衣服、每日複習"></label><div class="form-row"><label class="form-field"><span>類別</span><select id="taskTemplateCategory" class="soft-select"></select></label><label class="form-field"><span>重複規則</span><select id="taskTemplateRepeat" class="soft-select"><option value="none">不重複</option><option value="daily">每日</option><option value="weekly">每週</option><option value="monthly">每月</option></select></label><label class="form-field"><span>預估分鐘（選填）</span><input id="taskTemplateEstimate" class="soft-input" type="number" min="0" max="1440" placeholder="留白"></label></div><div class="button-row"><button id="taskTemplateSave" class="primary-button" type="submit">新增範本</button><button id="taskTemplateCancel" class="outline-button" type="button" hidden>取消編輯</button></div></form><div id="taskTemplateList" class="task-template-list"></div></section>
     </section>
     <footer class="app-footer">拾光 StudyFlow　·　每一步都算數</footer>
@@ -88,32 +89,49 @@
 <aside id="studyBuddy" class="study-buddy" aria-label="拾光小夥伴">
   <div id="buddyBubble" class="buddy-bubble" role="status" aria-live="polite" hidden></div>
   <button id="buddyButton" class="buddy-button" type="button" aria-label="和小拾說話" aria-describedby="buddyBubble">
-    <svg class="buddy-character" viewBox="0 0 120 138" aria-hidden="true" focusable="false">
-      <ellipse class="buddy-shadow" cx="61" cy="130" rx="32" ry="6"/>
-      <path class="buddy-back-hair" d="M24 52Q19 23 45 16Q77 5 95 27Q108 42 99 83L91 104Q82 115 70 102H43Q29 112 21 98L18 72Z"/>
-      <path class="buddy-body" d="M37 87Q26 96 25 119L40 126L59 115L77 126L94 118Q93 98 80 87Z"/>
-      <path class="buddy-shirt" d="M45 87L60 101L74 87L83 92L78 122L60 114L42 122L37 92Z"/>
-      <path class="buddy-book" d="M74 99Q86 95 95 102L95 119Q84 114 74 121Z"/>
-      <path class="buddy-book-line" d="M78 103L90 106M78 109L90 112"/>
-      <path class="buddy-face" d="M31 51Q31 25 59 24Q88 24 89 52L86 72Q81 91 61 94Q41 92 35 75Z"/>
-      <path class="buddy-fringe" d="M31 53Q28 30 48 22Q69 14 85 30Q92 38 89 51Q79 42 71 38Q61 52 34 56Z"/>
-      <path class="buddy-fringe-highlight" d="M43 29Q55 20 68 25"/>
-      <path class="buddy-eye" d="M43 61Q48 54 54 61M67 61Q73 54 78 61"/>
-      <circle class="buddy-eye-spark" cx="49" cy="59" r="1.4"/><circle class="buddy-eye-spark" cx="73" cy="59" r="1.4"/>
-      <path class="buddy-cheek" d="M35 69Q41 66 45 70M76 70Q81 66 86 69"/>
-      <path class="buddy-smile" d="M55 71Q60 76 66 71"/>
-      <path class="buddy-hairpin" d="M79 33L85 27L91 33L85 39Z"/><circle class="buddy-hairpin-dot" cx="85" cy="33" r="1.5"/>
-      <path class="buddy-arm" d="M35 96Q26 91 22 100L19 111Q21 116 26 113L38 105M84 96Q94 91 99 100L102 111Q100 116 95 113L82 105"/>
-      <path class="buddy-sleeve" d="M28 96L38 101L34 110L23 105Z M82 101L92 96L98 105L87 110Z"/>
-      <path class="buddy-star" d="M28 36L30 41L35 43L30 45L28 50L26 45L21 43L26 41Z"/>
-    </svg>
+    <svg id="buddyCharacter" class="buddy-character" data-pet="xiaoshi" viewBox="0 0 120 138" aria-hidden="true" focusable="false"></svg>
     <span class="buddy-name">小拾</span>
   </button>
 </aside>
-<script type="module" src="./app.js?v=widget-appearance-20261128-1"></script>
+<template id="buddyArtXiaoshi">
+  <ellipse class="buddy-shadow" cx="61" cy="130" rx="32" ry="6"/>
+  <path class="buddy-back-hair" d="M24 52Q19 23 45 16Q77 5 95 27Q108 42 99 83L91 104Q82 115 70 102H43Q29 112 21 98L18 72Z"/>
+  <path class="buddy-body" d="M37 87Q26 96 25 119L40 126L59 115L77 126L94 118Q93 98 80 87Z"/>
+  <path class="buddy-shirt" d="M45 87L60 101L74 87L83 92L78 122L60 114L42 122L37 92Z"/>
+  <path class="buddy-book" d="M74 99Q86 95 95 102L95 119Q84 114 74 121Z"/><path class="buddy-book-line" d="M78 103L90 106M78 109L90 112"/>
+  <path class="buddy-face" d="M31 51Q31 25 59 24Q88 24 89 52L86 72Q81 91 61 94Q41 92 35 75Z"/>
+  <path class="buddy-fringe" d="M31 53Q28 30 48 22Q69 14 85 30Q92 38 89 51Q79 42 71 38Q61 52 34 56Z"/><path class="buddy-fringe-highlight" d="M43 29Q55 20 68 25"/>
+  <path class="buddy-eye" d="M43 61Q48 54 54 61M67 61Q73 54 78 61"/><circle class="buddy-eye-spark" cx="49" cy="59" r="1.4"/><circle class="buddy-eye-spark" cx="73" cy="59" r="1.4"/>
+  <path class="buddy-cheek" d="M35 69Q41 66 45 70M76 70Q81 66 86 69"/><path class="buddy-smile" d="M55 71Q60 76 66 71"/>
+  <path class="buddy-hairpin" d="M79 33L85 27L91 33L85 39Z"/><circle class="buddy-hairpin-dot" cx="85" cy="33" r="1.5"/>
+  <path class="buddy-arm" d="M35 96Q26 91 22 100L19 111Q21 116 26 113L38 105M84 96Q94 91 99 100L102 111Q100 116 95 113L82 105"/><path class="buddy-sleeve" d="M28 96L38 101L34 110L23 105Z M82 101L92 96L98 105L87 110Z"/>
+  <path class="buddy-star" d="M28 36L30 41L35 43L30 45L28 50L26 45L21 43L26 41Z"/>
+</template>
+<template id="buddyArtFeibi">
+  <ellipse class="buddy-shadow" cx="60" cy="131" rx="33" ry="6"/>
+  <path class="buddy-long-hair" d="M31 48Q23 22 48 18Q73 9 89 28Q101 45 94 79L101 111Q96 121 84 113L78 91H42L35 116Q23 122 18 111L27 77Z"/>
+  <path class="buddy-feibi-cape" d="M38 86Q27 91 25 116L42 123L60 114L78 123L95 115Q92 94 80 86L68 101H52Z"/>
+  <path class="buddy-feibi-coat" d="M44 85L60 100L76 85L84 94L77 123L60 115L43 123L36 94Z"/>
+  <path class="buddy-feibi-collar" d="M48 87L60 101L72 87L67 104L60 111L53 104Z"/>
+  <path class="buddy-feibi-book" d="M73 101Q84 97 92 103L92 119Q82 115 73 121Z"/>
+  <path class="buddy-feibi-face" d="M32 48Q32 24 60 24Q87 24 88 51L85 73Q80 91 60 94Q40 92 35 74Z"/>
+  <ellipse class="buddy-feibi-eye-white" cx="46" cy="62" rx="10" ry="12"/><ellipse class="buddy-feibi-eye-white" cx="73" cy="62" rx="10" ry="12"/>
+  <ellipse class="buddy-feibi-eye" cx="47" cy="65" rx="7" ry="9"/><ellipse class="buddy-feibi-eye" cx="72" cy="65" rx="7" ry="9"/>
+  <circle class="buddy-feibi-highlight" cx="49" cy="61" r="3"/><circle class="buddy-feibi-highlight" cx="74" cy="61" r="3"/>
+  <path class="buddy-feibi-fringe" d="M31 51Q27 31 43 23Q59 14 75 23Q87 30 89 49Q79 42 71 38Q61 52 34 55Z"/>
+  <path class="buddy-feibi-blush" d="M34 72Q40 68 45 72M76 72Q81 68 86 71"/><path class="buddy-feibi-smile" d="M55 76Q60 81 66 76"/>
+  <path class="buddy-feibi-hairclip" d="M77 36L83 29L90 36L83 42Z"/><circle class="buddy-feibi-clip-dot" cx="83" cy="35.5" r="1.5"/>
+  <path class="buddy-feibi-hair-shine" d="M33 67Q27 82 30 99M89 69Q94 85 91 101"/>
+  <path class="buddy-feibi-hat-brim" d="M13 37Q22 12 59 13Q93 13 107 37Q109 47 98 49Q60 39 21 50Q11 47 13 37Z"/>
+  <path class="buddy-feibi-hat-crown" d="M30 31Q30 12 60 10Q88 11 92 32L85 40Q60 31 34 41Z"/>
+  <path class="buddy-feibi-hat-band" d="M32 30Q60 21 89 31L87 37Q60 29 34 38Z"/>
+  <path class="buddy-feibi-arm" d="M37 96Q28 91 23 101L20 111Q22 117 27 113L40 105M83 96Q92 91 98 101L101 111Q99 117 94 113L81 105"/>
+  <path class="buddy-feibi-star" d="M28 42L30 47L35 49L30 51L28 56L26 51L21 49L26 47Z"/>
+</template>
+<script type="module" src="./app.js?v=desktop-pet-20261128-1"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js"></script>
 <script type="module" src="./youtube.js?v=widgets-save-20261128-2"></script>
-<script type="module" src="./mascot.js?v=study-buddy-20261128-1"></script>
+<script type="module" src="./mascot.js?v=desktop-pet-20261128-1"></script>
 </body></html>

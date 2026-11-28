@@ -188,16 +188,51 @@
 .buddy-arm,.buddy-sleeve{stroke:#46685b;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
 .buddy-arm{fill:none}.buddy-sleeve{fill:#e9f1e7}
 .buddy-star{fill:#e9b85f;stroke:#fff3ce;stroke-width:1}
+.buddy-long-hair{fill:#f1d48d;stroke:#493e3c;stroke-width:2.5;stroke-linejoin:round}
+.buddy-feibi-cape{fill:#5d92c6;stroke:#3e4655;stroke-width:2.2;stroke-linejoin:round}
+.buddy-feibi-coat{fill:#fff9e8;stroke:#3e3a42;stroke-width:2;stroke-linejoin:round}
+.buddy-feibi-collar{fill:#223b68;stroke:#3e3a42;stroke-width:1.6;stroke-linejoin:round}
+.buddy-feibi-book{fill:#3b6595;stroke:#343b4b;stroke-width:1.7;stroke-linejoin:round}
+.buddy-feibi-face{fill:#ffdfc5;stroke:#493e3c;stroke-width:2.3;stroke-linejoin:round}
+.buddy-feibi-eye-white{fill:#fffdf8;stroke:#443d4e;stroke-width:1.7}
+.buddy-feibi-eye{fill:#a383d0;stroke:#614c83;stroke-width:1.1}
+.buddy-feibi-highlight{fill:#fff}
+.buddy-feibi-fringe{fill:#f1d48d;stroke:#493e3c;stroke-width:2.2;stroke-linejoin:round}
+.buddy-feibi-blush{fill:none;stroke:#e98b88;stroke-width:2.4;stroke-linecap:round;opacity:.8}
+.buddy-feibi-smile{fill:none;stroke:#a85f65;stroke-width:2;stroke-linecap:round}
+.buddy-feibi-hairclip{fill:#385d95;stroke:#302f39;stroke-width:1.6;stroke-linejoin:round}
+.buddy-feibi-clip-dot{fill:#a8cff0}
+.buddy-feibi-hair-shine{fill:none;stroke:#fff0c7;stroke-width:1.8;stroke-linecap:round;opacity:.8}
+.buddy-feibi-hat-brim{fill:#fffdf4;stroke:#302d35;stroke-width:2.8;stroke-linejoin:round}
+.buddy-feibi-hat-crown{fill:#302633;stroke:#302d35;stroke-width:2.5;stroke-linejoin:round}
+.buddy-feibi-hat-band{fill:#ded8ef;stroke:#302d35;stroke-width:1.4;stroke-linejoin:round}
+.buddy-feibi-arm{fill:none;stroke:#493e3c;stroke-width:2.3;stroke-linecap:round}
+.buddy-feibi-star{fill:#edbd66;stroke:#fff5d9;stroke-width:1}
 .buddy-name{position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:3px 9px;border:1px solid #dce9df;border-radius:999px;background:#f8fcf8;color:#557667;font-size:10px;font-weight:750;letter-spacing:.05em;box-shadow:0 2px 7px #334c3d15}
 .buddy-bubble{position:relative;max-width:min(260px,calc(100vw - 34px));padding:10px 13px;border:1px solid #dce9df;border-radius:15px;background:#fff;color:#405c54;font-size:12px;font-weight:600;line-height:1.55;box-shadow:0 7px 24px #29473a20;animation:bubble-in .2s ease-out}
 .buddy-bubble::after{position:absolute;right:23px;bottom:-6px;width:10px;height:10px;border-right:1px solid #dce9df;border-bottom:1px solid #dce9df;background:#fff;transform:rotate(45deg);content:""}
 .buddy-bubble[hidden]{display:none}
 .study-buddy.is-celebrating .buddy-character{animation:buddy-cheer .68s ease-in-out 2}
-.study-buddy.is-celebrating .buddy-star{animation:buddy-sparkle .7s ease-in-out 2;transform-origin:28px 43px}
+.study-buddy.is-celebrating :is(.buddy-star,.buddy-feibi-star){animation:buddy-sparkle .7s ease-in-out 2;transform-origin:28px 43px}
 @keyframes buddy-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(1.5deg)}}
 @keyframes buddy-shadow{0%,100%{transform:scaleX(1);opacity:.15}50%{transform:scaleX(.8);opacity:.1}}
 @keyframes buddy-cheer{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-13px) rotate(-7deg)}70%{transform:translateY(-2px) rotate(7deg)}}
 @keyframes buddy-sparkle{50%{transform:scale(1.4) rotate(18deg)}}
 @keyframes bubble-in{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.study-buddy{right:10px;bottom:calc(82px + env(safe-area-inset-bottom));gap:5px}.buddy-button{width:78px}.buddy-character{width:76px;height:88px}.buddy-name{font-size:9px}.buddy-bubble{font-size:11px;max-width:min(238px,calc(100vw - 24px))}}
-@media(prefers-reduced-motion:reduce){.buddy-character,.buddy-shadow,.study-buddy.is-celebrating .buddy-character,.study-buddy.is-celebrating .buddy-star{animation:none!important}.buddy-button,.buddy-bubble{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.buddy-character,.buddy-shadow,.study-buddy.is-celebrating .buddy-character,.study-buddy.is-celebrating :is(.buddy-star,.buddy-feibi-star){animation:none!important}.buddy-button,.buddy-bubble{transition:none;animation:none}}
+.pet-settings-card{grid-column:1/-1}
+.pet-selector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pet-choice{position:relative;display:flex;align-items:center;gap:12px;min-height:82px;padding:12px 42px 12px 13px;border:1px solid #e7edeb;border-radius:14px;background:#fcfdfc;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s}
+.pet-choice:hover{border-color:#c8ddd3;background:#f8fbf9}
+.pet-choice.selected{border-color:#75a893;background:#f1f8f4;box-shadow:0 0 0 2px #e6f2ec}
+.pet-choice input{flex:0 0 auto;margin:0;accent-color:var(--green)}
+.pet-choice-avatar{display:grid;flex:0 0 46px;place-items:center;width:46px;height:46px;border-radius:15px;font-size:21px;font-weight:800}
+.pet-avatar-xiaoshi{background:radial-gradient(circle at 33% 27%,#fff 0 13%,transparent 14%),linear-gradient(145deg,#e5f1e8,#d1e7dc);color:#5a8572}
+.pet-avatar-feibi{background:radial-gradient(circle at 35% 28%,#fff 0 12%,transparent 13%),linear-gradient(145deg,#f4effd,#ddd3f1);color:#765aa0}
+.pet-choice-copy{display:grid;gap:4px;min-width:0}
+.pet-choice-copy strong{font-size:12px;color:#405866}
+.pet-choice-copy small{font-size:10px;line-height:1.5;color:#86949a}
+.pet-choice-check{position:absolute;right:15px;top:50%;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#eaf0ed;color:transparent;font-size:12px;font-weight:800;transform:translateY(-50%)}
+.pet-choice.selected .pet-choice-check{background:var(--green);color:#fff}
+@media(max-width:760px){.pet-selector{grid-template-columns:1fr}.pet-choice{min-height:74px}}
