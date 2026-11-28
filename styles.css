@@ -170,6 +170,7 @@
 
 /* Persistent, original StudyFlow study companion. */
 .study-buddy{position:fixed;right:20px;bottom:18px;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:7px;width:96px;pointer-events:none}
+.study-buddy[hidden]{display:none!important}
 .study-buddy.is-left{align-items:flex-start}
 .study-buddy.is-left .buddy-bubble::after{right:auto;left:23px}
 .study-buddy.is-walking{transition:left var(--pet-walk-duration,1800ms) linear}
@@ -237,3 +238,49 @@
 .pet-choice-check{position:absolute;right:15px;top:50%;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#eaf0ed;color:transparent;font-size:12px;font-weight:800;transform:translateY(-50%)}
 .pet-choice.selected .pet-choice-check{background:var(--green);color:#fff}
 @media(max-width:760px){.pet-selector{grid-template-columns:1fr}.pet-choice{min-height:74px}}
+
+.companion-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.companion-toggle{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e8eeeb;border-radius:12px;background:#fbfdfc;cursor:pointer}
+.companion-toggle input{flex:none;margin:3px 0 0;accent-color:var(--green)}
+.companion-toggle strong,.companion-toggle small{display:block}
+.companion-toggle strong{font-size:11px;color:#4f665e}
+.companion-toggle small{margin-top:4px;color:#89969a;font-size:10px;line-height:1.5}
+.pet-feibi-rig{display:block;width:100%;height:100%;overflow:visible;user-select:none;pointer-events:none}
+.pet-feibi-rig image{pointer-events:none;user-select:none}
+.pet-feibi-rig .feibi-limb{transform-box:view-box}
+.pet-feibi-rig .feibi-left-arm{transform-origin:40.8% 55.6%}
+.pet-feibi-rig .feibi-right-arm{transform-origin:62% 55.6%}
+.pet-feibi-rig .feibi-left-leg{transform-origin:49.8% 77.6%}
+.pet-feibi-rig .feibi-right-leg{transform-origin:63.8% 75.9%}
+.study-buddy.is-facing-left .pet-feibi-rig{transform:scaleX(-1)}
+.study-buddy.is-walking .feibi-left-arm{animation:feibi-arm-swing .42s ease-in-out infinite alternate}
+.study-buddy.is-walking .feibi-right-arm{animation:feibi-arm-swing .42s ease-in-out infinite alternate-reverse}
+.study-buddy.is-walking .feibi-left-leg{animation:feibi-leg-swing .42s ease-in-out infinite alternate-reverse}
+.study-buddy.is-walking .feibi-right-leg{animation:feibi-leg-swing .42s ease-in-out infinite alternate}
+.study-buddy.is-motion-disabled :is(.buddy-character,.buddy-shadow,.buddy-button,.buddy-bubble,.pet-pebble),.study-buddy.is-motion-disabled .pet-feibi-rig *{animation:none!important;transition:none!important}
+.study-buddy.is-motion-disabled .buddy-button:hover{transform:none}
+@keyframes feibi-arm-swing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes feibi-leg-swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@media(max-width:760px){.companion-controls{grid-template-columns:1fr}}
+
+/* Fit clock and focus content to their resized tiles without inner scrollbars. */
+#dashboardGrid .widget[data-widget="focus"],#dashboardGrid .widget[data-widget="clock"]{overflow:hidden;scrollbar-width:none;container-type:size;container-name:focus-widget}
+#dashboardGrid .widget[data-widget="focus"]::-webkit-scrollbar,#dashboardGrid .widget[data-widget="clock"]::-webkit-scrollbar{display:none}
+#dashboardGrid .widget[data-widget="focus"]{padding:clamp(10px,2.1cqi,20px)}
+#dashboardGrid .widget[data-widget="focus"] .card-head{margin-bottom:clamp(5px,2cqh,13px)}
+#dashboardGrid .widget[data-widget="focus"] .card-head h2{font-size:clamp(13px,5cqh,17px)}
+#dashboardGrid .widget[data-widget="focus"] .soft-select{max-width:100%;padding:clamp(6px,2cqh,10px) clamp(8px,2cqi,12px)}
+#dashboardGrid .widget[data-widget="focus"] .timer-row{gap:clamp(5px,2cqi,15px);margin:clamp(4px,2cqh,13px) 0 3px}
+#dashboardGrid .widget[data-widget="focus"] .timer-display{font-size:clamp(23px,15cqh,38px)}
+#dashboardGrid .widget[data-widget="focus"] .timer-buttons{gap:4px}
+#dashboardGrid .widget[data-widget="focus"] .timer-buttons button{padding:clamp(6px,2cqh,10px) clamp(7px,2cqi,15px);font-size:clamp(9px,3cqh,12px)}
+#dashboardGrid .widget[data-widget="focus"] .timer-presets{gap:5px;margin-top:clamp(4px,2cqh,12px)}
+#dashboardGrid .widget[data-widget="focus"] .timer-presets button{padding:clamp(4px,1.5cqh,7px) clamp(6px,1.5cqi,11px)}
+#dashboardGrid .widget[data-widget="focus"] #focusStatus{margin-top:clamp(4px,1.5cqh,10px);font-size:clamp(9px,2.7cqh,11px)}
+#dashboardGrid .widget[data-widget="clock"]{padding:clamp(12px,2cqi,20px)}
+#dashboardGrid .widget[data-widget="clock"] .card-head{margin-bottom:clamp(4px,2cqh,13px)}
+#dashboardGrid .widget[data-widget="clock"] .dashboard-clock-time{font-size:clamp(26px,19cqh,74px);line-height:1.1}
+#dashboardGrid .widget[data-widget="clock"] .dashboard-clock-date{margin-top:clamp(3px,1.5cqh,6px);font-size:clamp(9px,3cqh,12px)}
+@container focus-widget (max-height:230px){.timer-presets,#focusStatus{display:none}}
+@container focus-widget (max-height:170px){.soft-select{display:none}.card-head{margin-bottom:3px!important}.timer-row{margin:3px 0!important}.timer-display{font-size:clamp(22px,20cqh,32px)!important}}
+@container focus-widget (max-width:300px){.timer-row{align-items:flex-start;flex-direction:column}.timer-buttons{width:100%}.stat-icon{display:none}}

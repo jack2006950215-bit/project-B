@@ -36,6 +36,9 @@ let companionPosition = null;
 let dragState = null;
 let suppressNextClick = false;
 let lastInteractionAt = Date.now();
+let companionVisible = true;
+let companionMotion = true;
+let clickTimer;
 
 function clearPlayTimers() {
   clearTimeout(walkTimer);
@@ -44,7 +47,7 @@ function clearPlayTimers() {
 
 function scheduleWalk(delay = 4000 + Math.random() * 4500) {
   clearTimeout(walkTimer);
-  if (currentPet !== 'feibi' || reduceMotion || document.hidden) return;
+  if (currentPet !== 'feibi' || !companionVisible || !companionMotion || reduceMotion || document.hidden) return;
   walkTimer = setTimeout(() => {
     if (Date.now() - lastInteractionAt < 2500 || buddy.matches('.is-falling,.is-kicking,.is-celebrating')) {
       scheduleWalk(2500 + Math.random() * 2500);
@@ -56,7 +59,7 @@ function scheduleWalk(delay = 4000 + Math.random() * 4500) {
 
 function scheduleRandomEvent(delay = 22000 + Math.random() * 26000) {
   clearTimeout(eventTimer);
-  if (currentPet !== 'feibi' || reduceMotion || document.hidden) return;
+  if (currentPet !== 'feibi' || !companionVisible || !companionMotion || reduceMotion || document.hidden) return;
   eventTimer = setTimeout(() => {
     if (Date.now() - lastInteractionAt < 2500 || buddy.matches('.is-falling,.is-kicking,.is-celebrating')) {
       scheduleRandomEvent(5000 + Math.random() * 5000);
@@ -85,19 +88,14 @@ function applyPet(pet) {
   pebble.hidden = true;
   currentPet = nextPet;
   if (currentPet === 'feibi') {
-    const image = document.createElement('img');
-    image.className = 'pet-feibi-image';
-    image.src = './assets/pets/feibi.png?v=feibi-cutout-20261128-1';
-    image.alt = '';
-    image.draggable = false;
-    character.replaceChildren(image);
+    character.innerHTML = `<svg class="pet-feibi-rig" viewBox="0 0 500 630" role="presentation" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><mask id="feibiBodyMask"><rect width="500" height="630" fill="white"/><path d="M208 344 128 316Q111 310 100 327L86 354Q82 370 98 382L198 414 220 390Z M307 343 385 284Q419 258 434 251 451 251 463 269L454 290 368 360 326 386Z M211 474 291 474 293 583Q291 612 266 624L241 622Q220 617 218 591Z M303 446 342 431 389 480Q408 501 394 522 381 543 354 527L318 496Z" fill="black"/></mask><clipPath id="feibiLeftArm"><path d="M208 344 128 316Q111 310 100 327L86 354Q82 370 98 382L198 414 220 390Z"/></clipPath><clipPath id="feibiRightArm"><path d="M307 343 385 284Q419 258 434 251 451 251 463 269L454 290 368 360 326 386Z"/></clipPath><clipPath id="feibiLeftLeg"><path d="M211 474 291 474 293 583Q291 612 266 624L241 622Q220 617 218 591Z"/></clipPath><clipPath id="feibiRightLeg"><path d="M303 446 342 431 389 480Q408 501 394 522 381 543 354 527L318 496Z"/></clipPath></defs><image class="feibi-body-art" href="./assets/pets/feibi.png?v=feibi-rig-20261128-1" width="500" height="630" preserveAspectRatio="none" mask="url(#feibiBodyMask)"/><g class="feibi-limb feibi-left-arm" clip-path="url(#feibiLeftArm)"><image href="./assets/pets/feibi.png?v=feibi-rig-20261128-1" width="500" height="630" preserveAspectRatio="none"/></g><g class="feibi-limb feibi-right-arm" clip-path="url(#feibiRightArm)"><image href="./assets/pets/feibi.png?v=feibi-rig-20261128-1" width="500" height="630" preserveAspectRatio="none"/></g><g class="feibi-limb feibi-left-leg" clip-path="url(#feibiLeftLeg)"><image href="./assets/pets/feibi.png?v=feibi-rig-20261128-1" width="500" height="630" preserveAspectRatio="none"/></g><g class="feibi-limb feibi-right-leg" clip-path="url(#feibiRightLeg)"><image href="./assets/pets/feibi.png?v=feibi-rig-20261128-1" width="500" height="630" preserveAspectRatio="none"/></g></svg>`;
   } else {
     character.replaceChildren(document.querySelector('#buddyArtXiaoshi').content.cloneNode(true));
   }
   character.dataset.pet = currentPet;
   button.setAttribute('aria-label', `和${petDetails[currentPet].name}互動`);
   greetingIndex = 0;
-  if (currentPet === 'feibi') {
+  if (currentPet === 'feibi' && companionVisible && companionMotion) {
     scheduleWalk(4500);
     scheduleRandomEvent(18000 + Math.random() * 10000);
   }
@@ -164,6 +162,7 @@ function stopWalkForEvent() {
 }
 
 function triggerRandomEvent(kind) {
+  if (!companionVisible || !companionMotion) return;
   stopWalkForEvent();
   buddy.classList.remove('is-kicking','is-falling','is-celebrating');
   if (kind === 'fall') {
@@ -187,13 +186,14 @@ function noteInteraction() {
 }
 
 function resumeAfterPageActivity() {
+  if (!companionVisible || !companionMotion) return;
   lastInteractionAt = Date.now();
   clearPlayTimers();
   scheduleWalk(7000);
   scheduleRandomEvent(24000 + Math.random()*14000);
 }
 
-button.addEventListener('click', () => {
+function greet() {
   if (suppressNextClick) {
     suppressNextClick = false;
     return;
@@ -206,6 +206,20 @@ button.addEventListener('click', () => {
   setTimeout(() => buddy.classList.remove('is-tapped'),650);
   scheduleWalk(5000 + Math.random()*3000);
   scheduleRandomEvent(20000 + Math.random()*20000);
+}
+
+button.addEventListener('click', event => {
+  if (suppressNextClick) { suppressNextClick = false; return; }
+  clearTimeout(clickTimer);
+  if(event.detail>1){noteInteraction();window.studyFlowOpenAssistant?.();return;}
+  clickTimer = setTimeout(greet, 400);
+});
+
+button.addEventListener('dblclick', event => {
+  event.preventDefault();
+  clearTimeout(clickTimer);
+  noteInteraction();
+  window.studyFlowOpenAssistant?.();
 });
 
 button.addEventListener('pointerdown', event => {
@@ -246,8 +260,21 @@ button.addEventListener('pointerup',finishDrag);
 button.addEventListener('pointercancel',finishDrag);
 window.addEventListener('studyflow:pet-change',event => applyPet(event.detail?.pet));
 window.addEventListener('studyflow:pet-position-change',event => applyPosition(event.detail?.position));
+window.addEventListener('studyflow:pet-visibility-change',event => {
+  companionVisible = event.detail?.visible !== false;
+  buddy.hidden = !companionVisible;
+  if (!companionVisible) { clearPlayTimers(); clearTimeout(bubbleTimer); clearTimeout(clickTimer); bubble.hidden = true; freezeWalk(); pebble.hidden = true; buddy.classList.remove('is-falling','is-kicking','is-celebrating','is-tapped'); }
+  else if (companionMotion) { scheduleWalk(1500); scheduleRandomEvent(18000 + Math.random()*10000); }
+});
+window.addEventListener('studyflow:pet-motion-change',event => {
+  companionMotion = event.detail?.enabled !== false;
+  buddy.classList.toggle('is-motion-disabled',!companionMotion);
+  if (!companionMotion) { clearPlayTimers(); freezeWalk(); pebble.hidden = true; buddy.classList.remove('is-falling','is-kicking','is-celebrating','is-tapped'); }
+  else if (companionVisible) { scheduleWalk(1500); scheduleRandomEvent(18000 + Math.random()*10000); }
+});
 window.addEventListener('resize',() => applyPosition(companionPosition));
 window.addEventListener('studyflow:task-completed',event => {
+  if (!companionVisible) return;
   const title = String(event.detail?.title || '任務').trim();
   if (currentPet === 'feibi') {freezeWalk();clearTimeout(walkTimer);}
   speak(`「${title.slice(0,24)}${title.length>24?'…':''}」完成了！做得好。`,{celebrate:true,duration:4200});
@@ -256,8 +283,7 @@ window.addEventListener('studyflow:task-completed',event => {
 
 document.addEventListener('visibilitychange',() => {
   if (document.hidden) {clearPlayTimers();freezeWalk();return;}
-  scheduleWalk(3000);
-  scheduleRandomEvent(18000 + Math.random()*12000);
+  if(companionVisible&&companionMotion){scheduleWalk(3000);scheduleRandomEvent(18000 + Math.random()*12000);}
 });
 document.addEventListener('pointerdown',event => {if(!buddy.contains(event.target))resumeAfterPageActivity();},{passive:true});
 document.addEventListener('keydown',resumeAfterPageActivity);
@@ -265,8 +291,14 @@ window.addEventListener('wheel',resumeAfterPageActivity,{passive:true});
 
 applyPet(window.studyFlow?.getSnapshot?.().settings?.companionPet || 'xiaoshi');
 applyPosition(window.studyFlow?.getSnapshot?.().settings?.companionPosition ?? null);
+const savedCompanionSettings=window.studyFlow?.getSnapshot?.().settings||{};
+companionVisible=savedCompanionSettings.companionVisible!==false;
+companionMotion=savedCompanionSettings.companionMotion!==false;
+buddy.hidden=!companionVisible;
+buddy.classList.toggle('is-motion-disabled',!companionMotion);
+if(!companionVisible||!companionMotion)clearPlayTimers();
 
 setTimeout(() => {
-  if (!bubble.hidden) return;
+  if (!companionVisible || !bubble.hidden) return;
   speak(`嗨，我是${petDetails[currentPet].name}！點我聊聊天吧。`,{duration:4000});
 },1100);

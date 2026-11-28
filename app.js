@@ -33,11 +33,13 @@ function packWidgetPositions(order,sizes) {
   for(const key of order){const w=sizes[key]?.w||6,h=sizes[key]?.h||200;if(x+w>12){x=0;y=Math.ceil((y+rowHeight+16)/20)*20;rowHeight=0;}positions[key]={x,y};x+=w;rowHeight=Math.max(rowHeight,h);}
   return positions;
 }
-const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week',companionPet:'xiaoshi',companionPosition:null}});
+const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week',companionPet:'xiaoshi',companionPosition:null,companionVisible:true,companionMotion:true}});
 let state = defaultState();
 let currentUser = null;
 let renderedCompanionPet='';
 let renderedCompanionPosition;
+let renderedCompanionVisible;
+let renderedCompanionMotion;
 let selectedDate = new Date(); selectedDate.setHours(12,0,0,0);
 let calendarCursor = new Date(selectedDate);
 let timer = {remaining:25*60, startedAt:null, originalMinutes:25, taskId:''};
@@ -65,6 +67,8 @@ function normalize(input) {
   result.settings.companionPet=companionPetIds.includes(result.settings.companionPet)?result.settings.companionPet:'xiaoshi';
   const companionPosition=result.settings.companionPosition;
   result.settings.companionPosition=typeof companionPosition==='number'&&Number.isFinite(companionPosition)?Math.max(0,Math.min(1,companionPosition)):null;
+  result.settings.companionVisible=result.settings.companionVisible!==false;
+  result.settings.companionMotion=result.settings.companionMotion!==false;
   const templateDefaults=defaultTaskTemplates(),savedTemplates=Array.isArray(s.settings?.taskTemplates)?s.settings.taskTemplates:templateDefaults;
   result.settings.taskTemplates=savedTemplates.map(t=>({id:String(t.id||uid()),title:String(t.title||'').trim().slice(0,100),category:String(t.category||'個人').slice(0,30),repeat:['none','daily','weekly','monthly'].includes(t.repeat)?t.repeat:'none',estimatedMinutes:Math.max(0,Math.min(1440,Math.round(Number(t.estimatedMinutes)||0)))})).filter(t=>t.title);
   if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...defaultDashboardOrder];
@@ -294,8 +298,11 @@ function renderPetSettings() {
   const selected=state.settings.companionPet||'xiaoshi';
   const pets=[{id:'xiaoshi',name:'小拾',description:'陪你慢慢讀書、完成每一小步。',symbol:'拾',className:'xiaoshi'},{id:'feibi',name:'菲比啾比',description:'星光帽子與紫色眼眸的桌面夥伴。',symbol:'✦',className:'feibi'}];
   $('#petSelector').innerHTML=pets.map(pet=>`<label class="pet-choice ${selected===pet.id?'selected':''}"><input type="radio" name="companionPet" value="${pet.id}" ${selected===pet.id?'checked':''}><span class="pet-choice-avatar pet-avatar-${pet.className}" aria-hidden="true">${pet.symbol}</span><span class="pet-choice-copy"><strong>${pet.name}</strong><small>${pet.description}</small></span><span class="pet-choice-check" aria-hidden="true">✓</span></label>`).join('');
+  $('#companionControls').innerHTML=`<label class="companion-toggle"><input type="checkbox" data-companion-visible ${state.settings.companionVisible?'checked':''}><span><strong>顯示桌面小助手</strong><small>關閉後不會顯示角色與對話泡泡。</small></span></label><label class="companion-toggle"><input type="checkbox" data-companion-motion ${state.settings.companionMotion?'checked':''}><span><strong>允許小助手活動</strong><small>關閉後角色會停在目前位置，不走動或觸發動作。</small></span></label>`;
   if(renderedCompanionPet!==selected){window.dispatchEvent(new CustomEvent('studyflow:pet-change',{detail:{pet:selected}}));renderedCompanionPet=selected;}
   if(renderedCompanionPosition!==state.settings.companionPosition){window.dispatchEvent(new CustomEvent('studyflow:pet-position-change',{detail:{position:state.settings.companionPosition}}));renderedCompanionPosition=state.settings.companionPosition;}
+  if(renderedCompanionVisible!==state.settings.companionVisible){window.dispatchEvent(new CustomEvent('studyflow:pet-visibility-change',{detail:{visible:state.settings.companionVisible}}));renderedCompanionVisible=state.settings.companionVisible;}
+  if(renderedCompanionMotion!==state.settings.companionMotion){window.dispatchEvent(new CustomEvent('studyflow:pet-motion-change',{detail:{enabled:state.settings.companionMotion}}));renderedCompanionMotion=state.settings.companionMotion;}
 }
 function renderRecoveryPanels() {
   $('#eventTrashCount').textContent=state.deletedEvents.length;
@@ -374,6 +381,7 @@ function initEvents() {
   $('#courseForm').onsubmit=e=>{e.preventDefault();const name=$('#courseName').value.trim();if(!name)return;if(state.courses.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('這個課程已經新增過了。');return;}state.courses.push({id:uid(),name,color:palette[state.courses.length%palette.length]});$('#courseName').value='';persist();renderAll();};
   $('#taskTemplateForm').addEventListener('submit',saveTaskTemplate);$('#newTaskTemplate').onclick=()=>openTaskTemplateEditor();$('#taskTemplateCancel').onclick=resetTaskTemplateForm;
   $('#petSelector').addEventListener('change',e=>{const pet=e.target.closest('input[name="companionPet"]')?.value;if(!companionPetIds.includes(pet)||state.settings.companionPet===pet)return;state.settings.companionPet=pet;persist();renderPetSettings();toast(`桌面小助手已切換為${pet==='feibi'?'菲比啾比':'小拾'}。`);});
+  $('#companionControls').addEventListener('change',e=>{const visible=e.target.closest('[data-companion-visible]'),motion=e.target.closest('[data-companion-motion]');if(!visible&&!motion)return;if(visible)state.settings.companionVisible=visible.checked;if(motion)state.settings.companionMotion=motion.checked;persist();renderPetSettings();});
   $('#taskTemplateList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-task-template]'),remove=e.target.closest('[data-delete-task-template]');if(edit){openTaskTemplateEditor(edit.dataset.editTaskTemplate);return;}if(remove){const id=remove.dataset.deleteTaskTemplate,template=state.settings.taskTemplates.find(item=>item.id===id);if(!template)return;state.settings.taskTemplates=state.settings.taskTemplates.filter(item=>item.id!==id);persist();renderSettings();resetTaskTemplateForm();toast('常用任務已刪除。');}});
   $('#editDashboard').onclick=()=>{beginDashboardEdit();renderDashboard();renderSettings();};
   $('#saveDashboardEdit').onclick=saveDashboardEdit;$('#cancelDashboardEdit').onclick=cancelDashboardEdit;
