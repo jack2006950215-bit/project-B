@@ -257,10 +257,18 @@
 .study-buddy.is-walking .feibi-right-arm{animation:feibi-arm-swing .42s ease-in-out infinite alternate-reverse}
 .study-buddy.is-walking .feibi-left-leg{animation:feibi-leg-swing .42s ease-in-out infinite alternate-reverse}
 .study-buddy.is-walking .feibi-right-leg{animation:feibi-leg-swing .42s ease-in-out infinite alternate}
+.study-buddy.is-walking .buddy-character[data-pet="feibi"]{animation:feibi-run-body .64s steps(8,end) infinite;transform-origin:50% 90%}
+.study-buddy.is-walking .feibi-left-arm{animation:feibi-run-arm .64s steps(8,end) infinite}
+.study-buddy.is-walking .feibi-right-arm{animation:feibi-run-arm .64s steps(8,end) infinite reverse}
+.study-buddy.is-walking .feibi-left-leg{animation:feibi-run-leg .64s steps(8,end) infinite reverse}
+.study-buddy.is-walking .feibi-right-leg{animation:feibi-run-leg .64s steps(8,end) infinite}
 .study-buddy.is-motion-disabled :is(.buddy-character,.buddy-shadow,.buddy-button,.buddy-bubble,.pet-pebble),.study-buddy.is-motion-disabled .pet-feibi-rig *{animation:none!important;transition:none!important}
 .study-buddy.is-motion-disabled .buddy-button:hover{transform:none}
 @keyframes feibi-arm-swing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes feibi-leg-swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes feibi-run-body{0%,100%{transform:translateY(0) rotate(0)}12.5%{transform:translateY(-2px) rotate(-1deg)}25%{transform:translateY(-5px) rotate(1deg)}37.5%{transform:translateY(-2px) rotate(2deg)}50%{transform:translateY(0) rotate(0)}62.5%{transform:translateY(-2px) rotate(-1deg)}75%{transform:translateY(-5px) rotate(1deg)}87.5%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes feibi-run-arm{0%,100%{transform:rotate(-16deg)}12.5%{transform:rotate(-11deg)}25%{transform:rotate(-2deg)}37.5%{transform:rotate(8deg)}50%{transform:rotate(16deg)}62.5%{transform:rotate(11deg)}75%{transform:rotate(2deg)}87.5%{transform:rotate(-8deg)}}
+@keyframes feibi-run-leg{0%,100%{transform:rotate(14deg)}12.5%{transform:rotate(10deg)}25%{transform:rotate(2deg)}37.5%{transform:rotate(-8deg)}50%{transform:rotate(-14deg)}62.5%{transform:rotate(-10deg)}75%{transform:rotate(-2deg)}87.5%{transform:rotate(8deg)}}
 @media(max-width:760px){.companion-controls{grid-template-columns:1fr}}
 
 /* Fit clock and focus content to their resized tiles without inner scrollbars. */
