@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=widgets-20261128-1">
+  <link rel="stylesheet" href="./styles.css?v=widgets-save-20261128-1">
 </head>
 <body>
 <div class="app-shell">
@@ -39,8 +39,9 @@
       </div>
     </header>
     <div id="authStatus" class="auth-status" role="status" aria-live="polite" hidden></div>
+    <div id="dashboardEditor" class="dashboard-editor" role="region" aria-label="編輯首頁版面" hidden><span>拖曳卡片右上方的 ⠿ 移動，拖曳右下角調整大小。</span><div class="button-row"><button class="outline-button" id="cancelDashboardEdit" type="button">取消</button><button class="primary-button" id="saveDashboardEdit" type="button">儲存版面</button></div></div>
     <section id="page-home" class="page active" aria-labelledby="homeTitle">
-      <div class="page-heading"><div><p id="todayLabel" class="eyebrow"></p><h1 id="homeTitle">早安，今天先做一小步</h1><p class="muted">把想做的事記下來，再照自己的步調前進。</p></div><button class="primary-button" id="homeAddTask">＋ 快速新增</button></div>
+      <div class="page-heading"><div><p id="todayLabel" class="eyebrow"></p><h1 id="homeTitle">早安，今天先做一小步</h1><p class="muted">把想做的事記下來，再照自己的步調前進。</p></div><div class="button-row home-heading-actions"><button class="outline-button" id="editDashboard" type="button">調整版面</button><button class="primary-button" id="homeAddTask">＋ 快速新增</button></div></div>
       <div id="dashboardGrid" class="dashboard-grid">
         <section class="card widget" data-widget="focus"><div class="card-head"><div><span class="eyebrow green">專注時段</span><h2>讓開始變簡單</h2></div></div><label class="sr-only" for="focusTaskSelect">選擇專注任務</label><select id="focusTaskSelect" class="soft-select"><option value="">選擇一項任務（選填）</option></select><div class="timer-row"><div id="timerDisplay" class="timer-display" role="timer" aria-live="polite">25:00</div><div class="timer-buttons"><button class="primary-button" id="timerStart">開始專注</button><button class="outline-button" id="timerReset">重設</button></div></div><div class="timer-presets" role="group" aria-label="專注時間"><button data-minutes="15">15 分</button><button class="selected" data-minutes="25">25 分</button><button data-minutes="45">45 分</button></div><p id="focusStatus" class="hint">完成後會記錄投入時間。</p></section>
         <section class="card widget today-stats" data-widget="stats"><div class="card-head"><div><span class="eyebrow">今日投入時間</span><h2 id="todayFocusTotal">0 分鐘</h2></div><span class="stat-icon">◷</span></div><p class="muted">本週累計 <strong id="weekFocusTotal">0 分鐘</strong></p><div class="progress-track"><span id="weekProgress"></span></div><p class="hint">完成一小段也算進度。</p></section>
@@ -72,7 +73,7 @@
     </section>
     <section id="page-settings" class="page" aria-labelledby="settingsTitle">
       <div class="page-heading"><div><p class="eyebrow">依照自己的習慣設定</p><h1 id="settingsTitle">設定與資料</h1><p class="muted">管理課程、首頁版面和你的資料。</p></div></div>
-      <div class="settings-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">首頁個人化</span><h2>首頁模組</h2></div><button id="resetDashboard" class="link-button">恢復預設</button></div><p class="hint">在首頁拖曳 ⠿ 調整位置，拖曳卡片右下角調整大小；也可在此切換顯示、調整尺寸和順序。</p><div id="widgetSettings" class="widget-settings"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">快速分類</span><h2>我的課程</h2></div></div><form id="courseForm" class="course-form"><input id="courseName" class="soft-input" maxlength="40" placeholder="例如：統計學" aria-label="課程名稱"><button class="primary-button" type="submit">新增</button></form><div id="courseList" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">舊版資料</span><h2>匯入舊版行程與待辦</h2></div></div><p class="muted">舊版網頁和此新版保留不同資料副本。匯入會複製瀏覽器中找到的資料，不會刪除舊資料。</p><div class="button-row"><button id="legacyImportButton" class="outline-button">掃描舊版本機資料</button><button id="legacyCloudImportButton" class="outline-button">匯入舊版雲端資料</button></div><div id="legacyImportList" class="legacy-import-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料保留</span><h2>垃圾桶與還原</h2></div></div><div id="recoveryBin" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料管理</span><h2>匯出或清除</h2></div></div><p class="muted">匯出個人資料備份。清除目前新版的本機資料與雲端資料前會再次確認。</p><div class="button-row"><button id="exportData" class="outline-button">下載備份 JSON</button><button id="clearData" class="danger-button">清除目前帳戶資料</button></div></section></div>
+      <div class="settings-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">首頁個人化</span><h2>首頁模組</h2></div><button id="resetDashboard" class="link-button">恢復預設</button></div><p class="hint">調整模組顯示或尺寸後，請到首頁按「儲存版面」套用。</p><div id="widgetSettings" class="widget-settings"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">快速分類</span><h2>我的課程</h2></div></div><form id="courseForm" class="course-form"><input id="courseName" class="soft-input" maxlength="40" placeholder="例如：統計學" aria-label="課程名稱"><button class="primary-button" type="submit">新增</button></form><div id="courseList" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">舊版資料</span><h2>匯入舊版行程與待辦</h2></div></div><p class="muted">舊版網頁和此新版保留不同資料副本。匯入會複製瀏覽器中找到的資料，不會刪除舊資料。</p><div class="button-row"><button id="legacyImportButton" class="outline-button">掃描舊版本機資料</button><button id="legacyCloudImportButton" class="outline-button">匯入舊版雲端資料</button></div><div id="legacyImportList" class="legacy-import-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料保留</span><h2>垃圾桶與還原</h2></div></div><div id="recoveryBin" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料管理</span><h2>匯出或清除</h2></div></div><p class="muted">匯出個人資料備份。清除目前新版的本機資料與雲端資料前會再次確認。</p><div class="button-row"><button id="exportData" class="outline-button">下載備份 JSON</button><button id="clearData" class="danger-button">清除目前帳戶資料</button></div></section></div>
     </section>
     <footer class="app-footer">拾光 StudyFlow　·　每一步都算數</footer>
   </main>
@@ -80,9 +81,9 @@
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js?v=widgets-20261128-1"></script>
+<script type="module" src="./app.js?v=widgets-save-20261128-1"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js"></script>
-<script type="module" src="./youtube.js?v=widgets-20261128-1"></script>
+<script type="module" src="./youtube.js?v=widgets-save-20261128-1"></script>
 </body></html>

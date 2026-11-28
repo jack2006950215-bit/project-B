@@ -50,3 +50,11 @@
 @media(max-width:900px){.widget-setting{grid-template-columns:minmax(125px,1fr) minmax(105px,1fr) minmax(105px,1fr) auto auto;gap:7px}.widget-setting-name{font-size:11px}}
 @media(max-width:760px){.dashboard-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.widget{grid-column:span 12;min-height:min(var(--widget-height,200px),420px)}.widget-setting{grid-template-columns:1fr 1fr auto auto}.widget-setting-name{grid-column:1/-1}.widget-size-control{font-size:9px}}
 @media(max-width:390px){.widget-setting{grid-template-columns:1fr auto auto}.widget-size-control{grid-column:span 3}}
+.dashboard-editor{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 14px;padding:11px 14px;border:1px solid #dcebe5;border-radius:13px;background:#edf6f2;color:#53766b;font-size:12px}
+.dashboard-editor[hidden],.home-heading-actions #editDashboard[hidden]{display:none}
+.widget-drag-handle,.widget-resize-handle{display:none}
+.dashboard-editing .widget-drag-handle,.dashboard-editing .widget-resize-handle{display:grid}
+.dashboard-editing .widget{outline:1px dashed #bed8ce;outline-offset:1px}
+.dashboard-editing .widget-drag-handle,.dashboard-editing .widget-resize-handle{pointer-events:auto}
+.dashboard-editor .button-row{flex:none}
+@media(max-width:760px){.dashboard-editor{align-items:flex-start;flex-direction:column}.dashboard-editor .button-row{width:100%;justify-content:flex-end}.home-heading-actions{align-items:flex-end;flex-direction:column}}
