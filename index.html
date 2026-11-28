@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=collisions-analog-photo-20261128-1">
+  <link rel="stylesheet" href="./styles.css?v=widgets-clock-routines-20261128-1">
 </head>
 <body>
 <div class="app-shell">
@@ -77,6 +77,7 @@
     <section id="page-settings" class="page" aria-labelledby="settingsTitle">
       <div class="page-heading"><div><p class="eyebrow">依照自己的習慣設定</p><h1 id="settingsTitle">設定與資料</h1><p class="muted">管理課程、首頁版面和你的資料。</p></div></div>
       <div class="settings-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">首頁個人化</span><h2>首頁模組</h2></div><button id="resetDashboard" class="link-button">恢復預設</button></div><p class="hint">調整模組顯示或尺寸後，請到首頁按「儲存版面」套用。</p><div id="widgetSettings" class="widget-settings"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">快速分類</span><h2>我的課程</h2></div></div><form id="courseForm" class="course-form"><input id="courseName" class="soft-input" maxlength="40" placeholder="例如：統計學" aria-label="課程名稱"><button class="primary-button" type="submit">新增</button></form><div id="courseList" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">舊版資料</span><h2>匯入舊版行程與待辦</h2></div></div><p class="muted">舊版網頁和此新版保留不同資料副本。匯入會複製瀏覽器中找到的資料，不會刪除舊資料。</p><div class="button-row"><button id="legacyImportButton" class="outline-button">掃描舊版本機資料</button><button id="legacyCloudImportButton" class="outline-button">匯入舊版雲端資料</button></div><div id="legacyImportList" class="legacy-import-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料保留</span><h2>垃圾桶與還原</h2></div></div><div id="recoveryBin" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料管理</span><h2>匯出或清除</h2></div></div><p class="muted">匯出個人資料備份。清除目前新版的本機資料與雲端資料前會再次確認。</p><div class="button-row"><button id="exportData" class="outline-button">下載備份 JSON</button><button id="clearData" class="danger-button">清除目前帳戶資料</button></div></section></div>
+      <section class="card task-template-card" aria-labelledby="taskTemplatesTitle"><div class="card-head"><div><span class="eyebrow">快速新增</span><h2 id="taskTemplatesTitle">常用任務</h2></div><button id="newTaskTemplate" class="outline-button" type="button">＋ 新增範本</button></div><p class="hint">建立常常重複的任務範本。選擇「每日複習」時會建立每日重複任務；一次性任務仍可直接輸入。</p><form id="taskTemplateForm" class="task-template-form"><input id="taskTemplateId" type="hidden"><label class="form-field"><span>任務名稱</span><input id="taskTemplateTitle" class="soft-input" maxlength="100" required placeholder="例如：洗衣服、每日複習"></label><div class="form-row"><label class="form-field"><span>類別</span><select id="taskTemplateCategory" class="soft-select"></select></label><label class="form-field"><span>重複規則</span><select id="taskTemplateRepeat" class="soft-select"><option value="none">不重複</option><option value="daily">每日</option><option value="weekly">每週</option><option value="monthly">每月</option></select></label><label class="form-field"><span>預估分鐘（選填）</span><input id="taskTemplateEstimate" class="soft-input" type="number" min="0" max="1440" placeholder="留白"></label></div><div class="button-row"><button id="taskTemplateSave" class="primary-button" type="submit">新增範本</button><button id="taskTemplateCancel" class="outline-button" type="button" hidden>取消編輯</button></div></form><div id="taskTemplateList" class="task-template-list"></div></section>
     </section>
     <footer class="app-footer">拾光 StudyFlow　·　每一步都算數</footer>
   </main>
@@ -84,7 +85,7 @@
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js?v=collisions-analog-photo-20261128-1"></script>
+<script type="module" src="./app.js?v=widgets-clock-routines-20261128-1"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js"></script>
