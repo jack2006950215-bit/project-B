@@ -29,6 +29,9 @@ let currentPet = '';
 let greetingIndex = 0;
 let bubbleTimer;
 let cheerTimer;
+let companionPosition = null;
+let dragState = null;
+let suppressNextClick = false;
 
 function applyPet(pet) {
   const nextPet = petDetails[pet] ? pet : 'xiaoshi';
@@ -38,7 +41,23 @@ function applyPet(pet) {
   character.dataset.pet = currentPet;
   nameBadge.textContent = petDetails[currentPet].name;
   button.setAttribute('aria-label', `和${petDetails[currentPet].name}說話`);
+  button.title = '按住拖曳可沿頁面底部移動；點擊可聊天';
   greetingIndex = 0;
+}
+
+function applyPosition(value) {
+  companionPosition = typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : null;
+  if (companionPosition === null) {
+    buddy.style.removeProperty('left');
+    buddy.style.removeProperty('right');
+    buddy.classList.remove('is-left');
+    return;
+  }
+  const maxLeft = Math.max(0, window.innerWidth - buddy.offsetWidth);
+  buddy.style.right = 'auto';
+  const left = companionPosition * maxLeft;
+  buddy.style.left = `${left}px`;
+  buddy.classList.toggle('is-left',left<maxLeft/2);
 }
 
 function speak(message, { celebrate = false, duration = 3600 } = {}) {
@@ -52,12 +71,53 @@ function speak(message, { celebrate = false, duration = 3600 } = {}) {
 }
 
 button.addEventListener('click', () => {
+  if (suppressNextClick) {
+    suppressNextClick = false;
+    return;
+  }
   const greetings = petDetails[currentPet].greetings;
   speak(greetings[greetingIndex]);
   greetingIndex = (greetingIndex + 1) % greetings.length;
 });
 
+button.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  const rect = buddy.getBoundingClientRect();
+  dragState = {pointerId:event.pointerId,startX:event.clientX,offsetX:event.clientX-rect.left,left:rect.left,moved:false};
+  button.setPointerCapture(event.pointerId);
+});
+
+button.addEventListener('pointermove', event => {
+  if (!dragState || dragState.pointerId !== event.pointerId || Math.abs(event.clientX-dragState.startX) < 6) return;
+  dragState.moved = true;
+  buddy.classList.add('is-dragging');
+  const maxLeft = Math.max(0, window.innerWidth - buddy.offsetWidth);
+  dragState.left = Math.max(0, Math.min(maxLeft, event.clientX-dragState.offsetX));
+  buddy.style.right = 'auto';
+  buddy.style.left = `${dragState.left}px`;
+  buddy.classList.toggle('is-left',dragState.left<maxLeft/2);
+  event.preventDefault();
+});
+
+function finishDrag(event) {
+  if (!dragState || dragState.pointerId !== event.pointerId) return;
+  if (dragState.moved) {
+    const maxLeft = Math.max(1, window.innerWidth-buddy.offsetWidth);
+    companionPosition = Math.max(0,Math.min(1,dragState.left/maxLeft));
+    suppressNextClick = true;
+    window.studyFlow?.setSetting?.('companionPosition',companionPosition);
+    setTimeout(() => { suppressNextClick = false; }, 250);
+  }
+  dragState = null;
+  buddy.classList.remove('is-dragging');
+}
+
+button.addEventListener('pointerup', finishDrag);
+button.addEventListener('pointercancel', finishDrag);
+
 window.addEventListener('studyflow:pet-change', event => applyPet(event.detail?.pet));
+window.addEventListener('studyflow:pet-position-change', event => applyPosition(event.detail?.position));
+window.addEventListener('resize', () => applyPosition(companionPosition));
 
 window.addEventListener('studyflow:task-completed', event => {
   const title = String(event.detail?.title || '任務').trim();
@@ -66,6 +126,7 @@ window.addEventListener('studyflow:task-completed', event => {
 });
 
 applyPet(window.studyFlow?.getSnapshot?.().settings?.companionPet || 'xiaoshi');
+applyPosition(window.studyFlow?.getSnapshot?.().settings?.companionPosition ?? null);
 
 // A single quiet hello introduces the companion without interrupting page load.
 setTimeout(() => {

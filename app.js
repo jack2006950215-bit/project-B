@@ -33,7 +33,7 @@ function packWidgetPositions(order,sizes) {
   for(const key of order){const w=sizes[key]?.w||6,h=sizes[key]?.h||200;if(x+w>12){x=0;y=Math.ceil((y+rowHeight+16)/20)*20;rowHeight=0;}positions[key]={x,y};x+=w;rowHeight=Math.max(rowHeight,h);}
   return positions;
 }
-const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week',companionPet:'xiaoshi'}});
+const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),calendarView:'week',companionPet:'xiaoshi',companionPosition:null}});
 let state = defaultState();
 let currentUser = null;
 let selectedDate = new Date(); selectedDate.setHours(12,0,0,0);
@@ -61,6 +61,8 @@ function normalize(input) {
   result.courses=result.courses.filter(c=>c&&typeof c.name==='string').map((c,i)=>({id:c.id||uid(),name:c.name.slice(0,40),color:c.color||palette[i%palette.length]}));
   result.settings={...result.settings,...(s.settings||{})};
   result.settings.companionPet=companionPetIds.includes(result.settings.companionPet)?result.settings.companionPet:'xiaoshi';
+  const companionPosition=result.settings.companionPosition;
+  result.settings.companionPosition=typeof companionPosition==='number'&&Number.isFinite(companionPosition)?Math.max(0,Math.min(1,companionPosition)):null;
   const templateDefaults=defaultTaskTemplates(),savedTemplates=Array.isArray(s.settings?.taskTemplates)?s.settings.taskTemplates:templateDefaults;
   result.settings.taskTemplates=savedTemplates.map(t=>({id:String(t.id||uid()),title:String(t.title||'').trim().slice(0,100),category:String(t.category||'個人').slice(0,30),repeat:['none','daily','weekly','monthly'].includes(t.repeat)?t.repeat:'none',estimatedMinutes:Math.max(0,Math.min(1440,Math.round(Number(t.estimatedMinutes)||0)))})).filter(t=>t.title);
   if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...defaultDashboardOrder];
@@ -170,7 +172,7 @@ function renderDashboard() {
   const week=weekSessions(); renderCategoryChart($('#homeCategoryChart'),week);
   const grid=$('#dashboardGrid'); const widgets=new Map($$('.widget',grid).map(el=>[el.dataset.widget,el]));
   layout.dashboardOrder.forEach(key=>{const el=widgets.get(key);if(el)grid.append(el)});
-  widgets.forEach((el,key)=>{const visible=layout.dashboardOrder.includes(key)&&!layout.hiddenWidgets.includes(key),locked=(layout.lockedWidgets||[]).includes(key);el.hidden=!visible;const dimensions=size(key);el.style.setProperty('--widget-columns',dimensions.w);el.style.setProperty('--widget-height',`${dimensions.h}px`);el.classList.toggle('widget-locked',locked);ensureWidgetControls(el,key);el.querySelector('.widget-lock-badge').hidden=!locked;applyWidgetStyle(el,key,layout.widgetStyles?.[key]);if(layout.widgetStyles?.[key]?.backgroundPhoto)void loadWidgetBackground(key);});
+  widgets.forEach((el,key)=>{const visible=layout.dashboardOrder.includes(key)&&!layout.hiddenWidgets.includes(key),locked=(layout.lockedWidgets||[]).includes(key);el.hidden=!visible;const dimensions=size(key);el.style.setProperty('--widget-columns',dimensions.w);el.style.setProperty('--widget-height',`${dimensions.h}px`);el.classList.toggle('widget-locked',locked);ensureWidgetControls(el,key,locked);el.querySelector('.widget-lock-badge').hidden=!locked;applyWidgetStyle(el,key,layout.widgetStyles?.[key]);if(layout.widgetStyles?.[key]?.backgroundPhoto)void loadWidgetBackground(key);});
   renderDashboardCanvas();
   syncDashboardEditControls();
   renderWidgetLibrary();
@@ -186,7 +188,7 @@ function upcomingAgenda(after=dayKey()) {
   rows.push(...state.tasks.filter(task=>!task.done&&task.due>after).map(task=>({type:'task',time:`${task.due.slice(5)} ${task.time||'全天'}`,title:task.title,meta:[courseName(task.courseId),task.category,task.estimatedMinutes?`約 ${task.estimatedMinutes} 分鐘`:'' ].filter(Boolean).join(' · '),color:'task',record:task})));
   return rows.sort((a,b)=>{const dateA=a.record.date||a.record.due,dateB=b.record.date||b.record.due;return dateA.localeCompare(dateB)||a.time.slice(6).localeCompare(b.time.slice(6))});
 }
-function ensureWidgetControls(widget,key) {
+function ensureWidgetControls(widget,key,locked=false) {
   const controlContainer=key==='clockAnalog'?widget:(widget.querySelector('.card-head')||widget);
   if(!widget.querySelector('.widget-drag-handle')){
     const handle=document.createElement('button');handle.type='button';handle.className='widget-drag-handle';handle.dataset.widgetDrag=key;handle.setAttribute('aria-label','拖曳調整模組位置');handle.title='按住拖曳調整位置';handle.textContent='⠿';
@@ -196,6 +198,7 @@ function ensureWidgetControls(widget,key) {
     const handle=document.createElement('button');handle.type='button';handle.className='widget-resize-handle';handle.dataset.widgetResize=key;handle.setAttribute('aria-label','拖曳調整模組大小');handle.title='拖曳調整大小';handle.textContent='◢';widget.append(handle);
   }
   if(!widget.querySelector('.widget-remove-handle')){const remove=document.createElement('button');remove.type='button';remove.className='widget-remove-handle';remove.dataset.widgetRemove=key;remove.setAttribute('aria-label','從首頁移除模組');remove.title='移除模組';remove.textContent='×';controlContainer.append(remove);}
+  let pin=widget.querySelector('.widget-pin-handle');if(!pin){pin=document.createElement('button');pin.type='button';pin.className='widget-pin-handle';pin.dataset.widgetPin=key;controlContainer.append(pin);}pin.textContent=locked?'📌':'⌖';pin.classList.toggle('is-locked',locked);pin.setAttribute('aria-label',locked?'取消固定模組位置':'固定模組位置');pin.setAttribute('aria-pressed',String(locked));pin.title=locked?'取消固定位置':'固定位置';
   if(!widget.querySelector('.widget-lock-badge')){const badge=document.createElement('span');badge.className='widget-lock-badge';badge.textContent='⌑ 位置已固定';badge.hidden=true;widget.append(badge);}
 }
 function dashboardColumnMetrics(){const grid=$('#dashboardGrid'),width=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||12;return{grid,gap,column:(width-gap*11)/12};}
@@ -290,6 +293,7 @@ function renderPetSettings() {
   const pets=[{id:'xiaoshi',name:'小拾',description:'陪你慢慢讀書、完成每一小步。',symbol:'拾',className:'xiaoshi'},{id:'feibi',name:'菲比啾比',description:'星光帽子與紫色眼眸的桌面夥伴。',symbol:'✦',className:'feibi'}];
   $('#petSelector').innerHTML=pets.map(pet=>`<label class="pet-choice ${selected===pet.id?'selected':''}"><input type="radio" name="companionPet" value="${pet.id}" ${selected===pet.id?'checked':''}><span class="pet-choice-avatar pet-avatar-${pet.className}" aria-hidden="true">${pet.symbol}</span><span class="pet-choice-copy"><strong>${pet.name}</strong><small>${pet.description}</small></span><span class="pet-choice-check" aria-hidden="true">✓</span></label>`).join('');
   window.dispatchEvent(new CustomEvent('studyflow:pet-change',{detail:{pet:selected}}));
+  window.dispatchEvent(new CustomEvent('studyflow:pet-position-change',{detail:{position:state.settings.companionPosition}}));
 }
 function renderRecoveryPanels() {
   $('#eventTrashCount').textContent=state.deletedEvents.length;
@@ -409,7 +413,7 @@ function initEvents() {
     if(action.widget)action.widget.classList.remove('widget-dragging','widget-resizing');if(['move','resize'].includes(action.type))resolveDashboardCollisions(activeDashboardLayout(),action.key);else if(['spacer-move','spacer-resize'].includes(action.type))resolveDashboardCollisions(activeDashboardLayout());renderDashboard();renderSettings();
   };
   document.addEventListener('pointerup',finishWidgetPointer);document.addEventListener('pointercancel',finishWidgetPointer);
-  dashboard.addEventListener('click',e=>{const slot=e.target.closest('[data-spacer-add]'),removeWidget=e.target.closest('[data-widget-remove]'),removeSpacer=e.target.closest('[data-spacer-remove]');if(slot){const[x,y]=slot.dataset.spacerAdd.split(':').map(Number);addDashboardItem('spacer',{x,y});}if(removeWidget){const layout=activeDashboardLayout(),key=removeWidget.dataset.widgetRemove;layout.dashboardOrder=layout.dashboardOrder.filter(x=>x!==key);layout.hiddenWidgets=layout.hiddenWidgets.filter(x=>x!==key);renderAll();}if(removeSpacer){const layout=activeDashboardLayout();layout.dashboardSpacers=layout.dashboardSpacers.filter(x=>x.id!==removeSpacer.dataset.spacerRemove);renderDashboard();}});
+  dashboard.addEventListener('click',e=>{const pinWidget=e.target.closest('[data-widget-pin]');if(pinWidget){const layout=activeDashboardLayout(),key=pinWidget.dataset.widgetPin,locked=layout.lockedWidgets||[];layout.lockedWidgets=locked.includes(key)?locked.filter(x=>x!==key):[...new Set([...locked,key])];renderDashboard();renderSettings();return;}const slot=e.target.closest('[data-spacer-add]'),removeWidget=e.target.closest('[data-widget-remove]'),removeSpacer=e.target.closest('[data-spacer-remove]');if(slot){const[x,y]=slot.dataset.spacerAdd.split(':').map(Number);addDashboardItem('spacer',{x,y});}if(removeWidget){const layout=activeDashboardLayout(),key=removeWidget.dataset.widgetRemove;layout.dashboardOrder=layout.dashboardOrder.filter(x=>x!==key);layout.hiddenWidgets=layout.hiddenWidgets.filter(x=>x!==key);renderAll();}if(removeSpacer){const layout=activeDashboardLayout();layout.dashboardSpacers=layout.dashboardSpacers.filter(x=>x.id!==removeSpacer.dataset.spacerRemove);renderDashboard();}});
   $('#resetDashboard').onclick=()=>{beginDashboardEdit();dashboardDraft.dashboardOrder=[...defaultDashboardOrder];dashboardDraft.hiddenWidgets=[];dashboardDraft.lockedWidgets=[];dashboardDraft.widgetStyles=Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)]));dashboardDraft.widgetSizes=defaultWidgetSizes();dashboardDraft.widgetPositions=packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],dashboardDraft.widgetSizes);dashboardDraft.dashboardSpacers=[];renderAll();};
   window.addEventListener('resize',renderDashboardCanvas);
   $('#legacyImportButton').onclick=scanLegacy;$('#legacyCloudImportButton').onclick=async()=>{if(!confirm('將以 Google 登入讀取舊 Firebase 專案中的個人資料，只讀取、不刪除舊資料。請使用舊版相同帳戶。要繼續嗎？'))return;try{const data=await window.legacyCloudMigration?.read();if(!data){toast('舊版雲端沒有可匯入的資料。');return;}const count=(data.events||[]).length+(data.deletedEvents||[]).length+(data.tasks||[]).length+(data.deletedTasks||[]).length;if(!count){toast('舊版雲端資料是空的。');return;}if(!confirm(`將從舊 Firebase 專案複製 ${count} 筆行程與任務到目前新版帳戶；舊資料不會變更。`))return;window.studyFlow.mergeSnapshot(data);toast('舊版雲端資料已複製至新版。');}catch(error){console.warn('Legacy cloud import failed',error);toast(error.message||'無法讀取舊版雲端資料。');}};
