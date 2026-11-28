@@ -24,3 +24,29 @@
 .trash-empty{padding:15px 8px;text-align:center;color:#9aa6ad;font-size:12px}
 @media(max-width:520px){.section-actions{gap:6px}.trash-toggle{padding:6px 8px;font-size:10px}.trash-row{gap:8px}}
 .music-widget{align-self:start}.music-widget .card-head{align-items:center}.music-widget .card-head h2{font-size:16px}.music-widget .hint{margin:0 0 10px}.youtube-playlist-controls{margin:0 0 10px}.youtube-playlist-controls .soft-select{width:100%}.youtube-player-wrap{overflow:hidden;border-radius:12px;background:#eef2f1}.youtube-player-wrap iframe{display:block;width:100%;aspect-ratio:16/9;border:0}.youtube-open-link{display:inline-block;margin-top:10px;color:var(--green);font-size:11px;font-weight:650;text-decoration:none}.youtube-open-link:hover{text-decoration:underline}.youtube-privacy{margin:10px 0 0;color:#8c999f;font-size:10px;line-height:1.6}
+
+/* Dashboard widgets can be reordered and resized, with settings stored per account. */
+.dashboard-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:stretch}
+.widget{position:relative;grid-column:span var(--widget-columns,6);min-width:0;min-height:var(--widget-height,200px);padding-bottom:30px;transition:opacity .12s,box-shadow .12s}
+.widget[hidden]{display:none!important}
+.widget-drag-handle{flex:none;width:27px;height:27px;display:grid;place-items:center;border:1px solid #e8eeec;border-radius:8px;background:#f8faf9;color:#8b9a9a;font-size:16px;line-height:1;cursor:grab;touch-action:none}
+.widget-drag-handle:active{cursor:grabbing;background:#eaf4f1;color:var(--green)}
+.widget-resize-handle{position:absolute;right:8px;bottom:7px;width:23px;height:23px;padding:0;border:0;border-radius:6px;background:#f7f9f8;color:#9aaba5;font-size:14px;cursor:nwse-resize;touch-action:none}
+.widget-resize-handle:hover{background:#eaf4f1;color:var(--green)}
+.widget-dragging{opacity:.52;box-shadow:0 12px 34px rgba(35,60,76,.15)}
+.widget-resizing{outline:2px solid #b8d4ca;outline-offset:1px}
+.widget-disclosure{margin-top:7px;border-top:1px solid #eff3f2;color:var(--green);font-size:11px}
+.widget-disclosure summary{width:max-content;max-width:100%;padding:10px 0 3px;font-weight:650;cursor:pointer;list-style:none}
+.widget-disclosure summary::-webkit-details-marker{display:none}
+.widget-disclosure summary::after{content:'⌄';display:inline-block;margin-left:7px;color:#8c9b97;transition:transform .15s}
+.widget-disclosure[open] summary::after{transform:rotate(180deg)}
+.disclosure-list{padding:5px 0 0;color:var(--ink)}
+.widget-setting{grid-template-columns:minmax(130px,1fr) minmax(115px,1fr) minmax(115px,1fr) auto auto;gap:10px}
+.widget-setting-name{min-width:0}
+.widget-size-control{display:grid;grid-template-columns:auto minmax(55px,1fr) auto;align-items:center;gap:6px;color:#839198;font-size:10px;white-space:nowrap}
+.widget-size-control input{width:100%;min-width:45px;accent-color:var(--green)}
+.widget-size-control output{min-width:32px;text-align:right;color:#687c82;font-variant-numeric:tabular-nums}
+.widget-setting button:disabled{opacity:.35;cursor:default}
+@media(max-width:900px){.widget-setting{grid-template-columns:minmax(125px,1fr) minmax(105px,1fr) minmax(105px,1fr) auto auto;gap:7px}.widget-setting-name{font-size:11px}}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.widget{grid-column:span 12;min-height:min(var(--widget-height,200px),420px)}.widget-setting{grid-template-columns:1fr 1fr auto auto}.widget-setting-name{grid-column:1/-1}.widget-size-control{font-size:9px}}
+@media(max-width:390px){.widget-setting{grid-template-columns:1fr auto auto}.widget-size-control{grid-column:span 3}}
