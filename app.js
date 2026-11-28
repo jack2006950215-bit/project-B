@@ -9,9 +9,15 @@ const mondayOf = date => shiftDay(date, -((date.getDay()+6)%7));
 const fmtMinutes = value => { const mins = Math.max(0, Math.round(value || 0)); return mins >= 60 ? `${Math.floor(mins/60)} 小時${mins%60 ? ` ${mins%60} 分` : ''}` : `${mins} 分鐘`; };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const palette = ['#65a68e','#e4b56f','#8c96c1','#df8c7e','#73a8c2','#a18bc0'];
-const widgetKeys=['focus','stats','tasks','agenda','analysis','reflection','music'];
-const defaultWidgetSizes=()=>({focus:{w:8,h:300},stats:{w:4,h:210},tasks:{w:6,h:320},agenda:{w:6,h:320},analysis:{w:6,h:240},reflection:{w:6,h:210},music:{w:12,h:400}});
-const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...widgetKeys],hiddenWidgets:[],widgetSizes:defaultWidgetSizes(),calendarView:'week'}});
+const widgetKeys=['focus','stats','tasks','agenda','analysis','reflection','music','clock'];
+const defaultDashboardOrder=['focus','stats','tasks','agenda','analysis','reflection','music'];
+const defaultWidgetSizes=()=>({focus:{w:8,h:300},stats:{w:4,h:210},tasks:{w:6,h:320},agenda:{w:6,h:320},analysis:{w:6,h:240},reflection:{w:6,h:210},music:{w:12,h:400},clock:{w:4,h:180}});
+function packWidgetPositions(order,sizes) {
+  const positions={};let x=0,y=0,rowHeight=0;
+  for(const key of order){const w=sizes[key]?.w||6,h=sizes[key]?.h||200;if(x+w>12){x=0;y=Math.ceil((y+rowHeight+16)/20)*20;rowHeight=0;}positions[key]={x,y};x+=w;rowHeight=Math.max(rowHeight,h);}
+  return positions;
+}
+const defaultState = () => ({schemaVersion:2, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock'],defaultWidgetSizes()),dashboardSpacers:[],calendarView:'week'}});
 let state = defaultState();
 let currentUser = null;
 let selectedDate = new Date(); selectedDate.setHours(12,0,0,0);
@@ -35,12 +41,16 @@ function normalize(input) {
   result.sessions=result.sessions.map(x=>({id:x.id||uid(),date:x.date||dayKey(),startedAt:x.startedAt||'',durationMinutes:Math.max(1,Math.round(Number(x.durationMinutes)||1)),taskId:x.taskId||'',courseId:x.courseId||'',category:x.category||'自主學習',note:String(x.note||'')}));
   result.courses=result.courses.filter(c=>c&&typeof c.name==='string').map((c,i)=>({id:c.id||uid(),name:c.name.slice(0,40),color:c.color||palette[i%palette.length]}));
   result.settings={...result.settings,...(s.settings||{})};
-  if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...widgetKeys];
+  if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...defaultDashboardOrder];
   result.settings.dashboardOrder=result.settings.dashboardOrder.filter((key,i,list)=>widgetKeys.includes(key)&&list.indexOf(key)===i);
-  for(const key of widgetKeys)if(!result.settings.dashboardOrder.includes(key))result.settings.dashboardOrder.push(key);
+  if(!Array.isArray(s.settings?.dashboardOrder))for(const key of defaultDashboardOrder)if(!result.settings.dashboardOrder.includes(key))result.settings.dashboardOrder.push(key);
   if(!Array.isArray(result.settings.hiddenWidgets))result.settings.hiddenWidgets=[];
+  result.settings.hiddenWidgets=result.settings.hiddenWidgets.filter(key=>widgetKeys.includes(key));
   const sizeDefaults=defaultWidgetSizes(),savedSizes=result.settings.widgetSizes&&typeof result.settings.widgetSizes==='object'?result.settings.widgetSizes:{};
-  result.settings.widgetSizes=Object.fromEntries(widgetKeys.map(key=>{const size=savedSizes[key]||{};return[key,{w:Math.max(3,Math.min(12,Math.round(Number(size.w)||sizeDefaults[key].w))),h:Math.max(140,Math.min(640,Math.round((Number(size.h)||sizeDefaults[key].h)/20)*20))}]}));
+  result.settings.widgetSizes=Object.fromEntries(widgetKeys.map(key=>{const size=savedSizes[key]||{};return[key,{w:Math.max(3,Math.min(12,Math.round(Number(size.w)||sizeDefaults[key].w))),h:Math.max(140,Math.min(1200,Math.round((Number(size.h)||sizeDefaults[key].h)/20)*20))}]}));
+  const positionDefaults=packWidgetPositions([...defaultDashboardOrder,'clock'],result.settings.widgetSizes),savedPositions=result.settings.widgetPositions&&typeof result.settings.widgetPositions==='object'?result.settings.widgetPositions:{};
+  result.settings.widgetPositions=Object.fromEntries(widgetKeys.map(key=>{const p=savedPositions[key]||positionDefaults[key];return[key,{x:Math.max(0,Math.min(12-result.settings.widgetSizes[key].w,Math.round(Number(p?.x)||0))),y:Math.max(0,Math.min(20000,Math.round((Number(p?.y)||0)/20)*20))}]}));
+  result.settings.dashboardSpacers=Array.isArray(result.settings.dashboardSpacers)?result.settings.dashboardSpacers.map(item=>({id:item.id||uid(),x:Math.max(0,Math.min(9,Math.round((Number(item.x)||0)/3)*3)),y:Math.max(0,Math.min(20000,Math.round((Number(item.y)||0)/20)*20)),w:3,h:Math.max(80,Math.min(1200,Math.round((Number(item.h)||160)/20)*20))})):[];
   result.schemaVersion=2;
   return result;
 }
@@ -59,11 +69,11 @@ function weekSessions(reference=new Date()) { const start=dayKey(mondayOf(refere
 function weekCompleted(reference=new Date()) { const start=dayKey(mondayOf(reference)),end=dayKey(shiftDay(mondayOf(reference),7)); return state.tasks.filter(t=>t.done&&t.completedAt&&t.completedAt.slice(0,10)>=start&&t.completedAt.slice(0,10)<end).length; }
 function totalMinutes(rows) { return rows.reduce((sum,x)=>sum+(Number(x.durationMinutes)||0),0); }
 function renderAll() { renderHeader(); renderDashboard(); renderTaskList(); renderCalendar(); renderFocus(); renderAnalytics(); renderSettings(); renderRecoveryPanels(); }
-function cloneDashboardLayout(source=state.settings) { return {dashboardOrder:[...source.dashboardOrder],hiddenWidgets:[...source.hiddenWidgets],widgetSizes:JSON.parse(JSON.stringify(source.widgetSizes))}; }
+function cloneDashboardLayout(source=state.settings) { return {dashboardOrder:[...source.dashboardOrder],hiddenWidgets:[...source.hiddenWidgets],widgetSizes:JSON.parse(JSON.stringify(source.widgetSizes)),widgetPositions:JSON.parse(JSON.stringify(source.widgetPositions)),dashboardSpacers:JSON.parse(JSON.stringify(source.dashboardSpacers||[]))}; }
 function activeDashboardLayout() { return dashboardEditing&&dashboardDraft?dashboardDraft:state.settings; }
 function syncDashboardEditControls() { $('#dashboardEditor').hidden=!dashboardEditing;$('#editDashboard').hidden=dashboardEditing;$('#dashboardGrid').classList.toggle('dashboard-editing',dashboardEditing); }
 function beginDashboardEdit() { if(dashboardEditing)return;dashboardDraft=cloneDashboardLayout();dashboardEditing=true;syncDashboardEditControls(); }
-function saveDashboardEdit() { if(!dashboardEditing)return;state.settings.dashboardOrder=[...dashboardDraft.dashboardOrder];state.settings.hiddenWidgets=[...dashboardDraft.hiddenWidgets];state.settings.widgetSizes=JSON.parse(JSON.stringify(dashboardDraft.widgetSizes));dashboardDraft=null;dashboardEditing=false;persist();renderAll();toast('首頁版面已儲存。'); }
+function saveDashboardEdit() { if(!dashboardEditing)return;for(const key of ['dashboardOrder','hiddenWidgets','widgetSizes','widgetPositions','dashboardSpacers'])state.settings[key]=JSON.parse(JSON.stringify(dashboardDraft[key]));dashboardDraft=null;dashboardEditing=false;persist();renderAll();toast('首頁版面已儲存。'); }
 function cancelDashboardEdit() { if(!dashboardEditing)return;dashboardDraft=null;dashboardEditing=false;renderAll(); }
 function renderHeader() {
   const now=new Date(); $('#todayLabel').textContent=`${now.toLocaleDateString('zh-TW',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}`;
@@ -74,7 +84,9 @@ function renderHeader() {
   const doneToday=state.tasks.filter(t=>t.done&&t.completedAt.slice(0,10)===dayKey()).length;
   $('#reflectionTitle').textContent=doneToday?`今天完成 ${doneToday} 項任務`:'每一步都算數';
   $('#reflectionText').textContent=doneToday?'你已經為重要的事留下一些時間，依自己的步調繼續。':'新增任務或完成一段專注時間，這裡會呈現你的進度。';
+  renderDashboardClock();
 }
+function renderDashboardClock(){const now=new Date(),time=$('#dashboardClockTime'),date=$('#dashboardClockDate');if(time)time.textContent=now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});if(date)date.textContent=now.toLocaleDateString('zh-TW',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
 function taskMarkup(task,{compact=false}={}) {
   const completed=task.done;
   const due=task.due?`${task.due}${task.time?` ${task.time}`:task.allDay?' 全天':''}`:'未設定期限';
@@ -106,8 +118,10 @@ function renderDashboard() {
   const week=weekSessions(); renderCategoryChart($('#homeCategoryChart'),week);
   const grid=$('#dashboardGrid'); const widgets=new Map($$('.widget',grid).map(el=>[el.dataset.widget,el]));
   layout.dashboardOrder.forEach(key=>{const el=widgets.get(key);if(el)grid.append(el)});
-  widgets.forEach((el,key)=>{el.hidden=layout.hiddenWidgets.includes(key);const dimensions=size(key);el.style.setProperty('--widget-columns',dimensions.w);el.style.setProperty('--widget-height',`${dimensions.h}px`);ensureWidgetControls(el,key)});
+  widgets.forEach((el,key)=>{const visible=layout.dashboardOrder.includes(key)&&!layout.hiddenWidgets.includes(key);el.hidden=!visible;const dimensions=size(key);el.style.setProperty('--widget-columns',dimensions.w);el.style.setProperty('--widget-height',`${dimensions.h}px`);ensureWidgetControls(el,key)});
+  renderDashboardCanvas();
   syncDashboardEditControls();
+  renderWidgetLibrary();
   renderWidgetSettings();
 }
 function upcomingAgenda(after=dayKey()) {
@@ -127,17 +141,38 @@ function ensureWidgetControls(widget,key) {
   if(!widget.querySelector('.widget-resize-handle')){
     const handle=document.createElement('button');handle.type='button';handle.className='widget-resize-handle';handle.dataset.widgetResize=key;handle.setAttribute('aria-label','拖曳調整模組大小');handle.title='拖曳調整大小';handle.textContent='◢';widget.append(handle);
   }
+  if(!widget.querySelector('.widget-remove-handle')){const remove=document.createElement('button');remove.type='button';remove.className='widget-remove-handle';remove.dataset.widgetRemove=key;remove.setAttribute('aria-label','從首頁移除模組');remove.title='移除模組';remove.textContent='×';(widget.querySelector('.card-head')||widget).append(remove);}
 }
+function dashboardColumnMetrics(){const grid=$('#dashboardGrid'),width=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||12;return{grid,gap,column:(width-gap*11)/12};}
+function layoutRect(layout,key){const size=layout.widgetSizes[key]||defaultWidgetSizes()[key],pos=layout.widgetPositions[key]||{x:0,y:0};return{x:Math.max(0,Math.min(12-size.w,pos.x)),y:Math.max(0,pos.y),w:size.w,h:size.h};}
+function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function resolveDashboardCollisions(layout){const ordered=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)),spacers=layout.dashboardSpacers||[];for(let pass=0;pass<ordered.length+spacers.length;pass++){let changed=false;for(let i=0;i<ordered.length;i++){const key=ordered[i],rect=layoutRect(layout,key);for(const spacer of spacers){if(rectsOverlap(rect,spacer)){rect.y=Math.ceil((spacer.y+spacer.h+12)/20)*20;changed=true;}}for(let j=0;j<i;j++){const prior=layoutRect(layout,ordered[j]);if(rectsOverlap(rect,prior)){rect.y=Math.ceil((prior.y+prior.h+12)/20)*20;changed=true;}}layout.widgetPositions[key]={x:rect.x,y:rect.y};}if(!changed)break;}}
+function renderDashboardCanvas(){
+  const layout=activeDashboardLayout(),{grid,gap,column}=dashboardColumnMetrics(),mobile=matchMedia('(max-width: 760px)').matches;
+  let stackY=0,maxY=0;
+  for(const key of layout.dashboardOrder){const el=$(`.widget[data-widget="${key}"]`,grid);if(!el||el.hidden)continue;const rect=layoutRect(layout,key),x=mobile?0:rect.x,w=mobile?12:rect.w,y=mobile?stackY:rect.y,h=rect.h;el.style.left=`${x*(column+gap)}px`;el.style.top=`${y}px`;el.style.width=`${w*column+(w-1)*gap}px`;el.style.height=`${h}px`;maxY=Math.max(maxY,y+h);if(mobile)stackY+=h+12;}
+  const spacers=grid.querySelector('.dashboard-spacers');if(spacers)spacers.remove();
+  if(dashboardEditing){const layer=document.createElement('div');layer.className='dashboard-spacers';layer.setAttribute('aria-label','透明留白欄位');const visible=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)).map(key=>layoutRect(layout,key));const spacerRects=(layout.dashboardSpacers||[]).map(s=>({x:s.x,y:s.y,w:s.w,h:s.h}));
+    for(let y=0;y<Math.max(400,maxY+160);y+=160)for(let x=0;x<12;x+=3){const rect={x,y:y,w:3,h:160};if(visible.some(r=>rectsOverlap(rect,r))||spacerRects.some(r=>rectsOverlap(rect,r)))continue;const slot=document.createElement('button');slot.type='button';slot.className='dashboard-slot';slot.dataset.spacerAdd=`${x}:${y}`;slot.textContent='＋ 留白';slot.style.left=`${x*(column+gap)}px`;slot.style.top=`${y}px`;slot.style.width=`${3*column+2*gap}px`;slot.style.height='160px';layer.append(slot);}
+    for(const spacer of layout.dashboardSpacers||[]){const el=document.createElement('div');el.className='dashboard-spacer';el.dataset.spacerId=spacer.id;el.style.left=`${spacer.x*(column+gap)}px`;el.style.top=`${spacer.y}px`;el.style.width=`${spacer.w*column+(spacer.w-1)*gap}px`;el.style.height=`${spacer.h}px`;el.innerHTML='<span>透明留白</span><button type="button" class="spacer-remove" data-spacer-remove="'+esc(spacer.id)+'" aria-label="移除留白">×</button><button type="button" class="spacer-drag" data-spacer-drag="'+esc(spacer.id)+'" aria-label="拖曳留白">⠿</button><button type="button" class="spacer-resize" data-spacer-resize="'+esc(spacer.id)+'" aria-label="調整留白大小">◢</button>';layer.append(el);}
+    grid.prepend(layer);maxY=Math.max(maxY,...(layout.dashboardSpacers||[]).map(s=>s.y+s.h));
+  }
+  grid.style.height=`${Math.max(220,maxY+12)}px`;
+}
+function firstFreePosition(layout,key){const w=layout.widgetSizes[key]?.w||6,h=layout.widgetSizes[key]?.h||200,used=layout.dashboardOrder.filter(k=>k!==key&&!layout.hiddenWidgets.includes(k)).map(k=>layoutRect(layout,k)).concat(layout.dashboardSpacers||[]);for(let y=0;y<12000;y+=20)for(let x=0;x<=12-w;x++){const r={x,y,w,h};if(!used.some(other=>rectsOverlap(r,other)))return{x,y};}return{x:0,y:12000};}
+const widgetCatalog=[{key:'focus',name:'專注計時',icon:'◷',color:'mint'},{key:'stats',name:'今日投入',icon:'▥',color:'blue'},{key:'tasks',name:'待辦清單',icon:'☑',color:'violet'},{key:'agenda',name:'行事曆',icon:'▦',color:'orange'},{key:'analysis',name:'學習分析',icon:'▤',color:'blue'},{key:'reflection',name:'今日回顧',icon:'✦',color:'pink'},{key:'music',name:'YouTube 音樂',icon:'♫',color:'red'},{key:'clock',name:'時鐘',icon:'◷',color:'dark'}];
+function renderWidgetLibrary(){const box=$('#widgetLibrary');if(!box)return;const q=($('#widgetLibrarySearch')?.value||'').trim().toLowerCase(),layout=activeDashboardLayout();const items=widgetCatalog.filter(item=>!q||item.name.toLowerCase().includes(q));box.innerHTML=items.map(item=>{const active=layout.dashboardOrder.includes(item.key)&&!layout.hiddenWidgets.includes(item.key);return `<article class="library-tile ${active?'is-added':''}" data-library-drag="${item.key}"><span class="library-icon ${item.color}">${item.icon}</span><span class="library-name">${item.name}</span><button type="button" class="library-add" data-library-add="${item.key}" ${active?'disabled':''} aria-label="${active?'已加入':'加入'}${item.name}">${active?'✓':'＋'}</button></article>`}).join('')+`<article class="library-tile spacer-tile" data-library-drag="spacer"><span class="library-icon blank">▱</span><span class="library-name">透明留白</span><button type="button" class="library-add" data-library-add="spacer" aria-label="加入透明留白">＋</button></article>`;}
+function addDashboardItem(key,at=null){const layout=activeDashboardLayout();if(key==='spacer'){let p=at;if(!p){outer:for(let y=0;y<12000;y+=160)for(let x=0;x<12;x+=3){const r={x,y,w:3,h:160},widgets=layout.dashboardOrder.filter(k=>!layout.hiddenWidgets.includes(k)).map(k=>layoutRect(layout,k));if(!widgets.some(other=>rectsOverlap(r,other))&&!(layout.dashboardSpacers||[]).some(s=>rectsOverlap(r,s))){p={x,y};break outer;}}}const item={id:uid(),x:Math.max(0,Math.min(9,Math.round((p?.x||0)/3)*3)),y:Math.max(0,Math.round((p?.y||0)/20)*20),w:3,h:160};layout.dashboardSpacers.push(item);renderDashboard();return;}if(layout.dashboardOrder.includes(key)&&!layout.hiddenWidgets.includes(key)){toast('這個模組已在首頁。');return;}if(!layout.dashboardOrder.includes(key))layout.dashboardOrder.push(key);layout.hiddenWidgets=layout.hiddenWidgets.filter(item=>item!==key);layout.widgetPositions[key]=at?{x:Math.max(0,Math.min(12-layout.widgetSizes[key].w,at.x)),y:Math.max(0,Math.round(at.y/20)*20)}:firstFreePosition(layout,key);resolveDashboardCollisions(layout);renderAll();}
 function updateWidgetSize(key,size) {
-  const safe={w:Math.max(3,Math.min(12,Math.round(size.w))),h:Math.max(140,Math.min(640,Math.round(size.h/20)*20))};
+  const safe={w:Math.max(3,Math.min(12,Math.round(size.w))),h:Math.max(140,Math.min(1200,Math.round(size.h/20)*20))};
   activeDashboardLayout().widgetSizes[key]=safe;
-  const widget=$(`.widget[data-widget="${key}"]`);if(widget){widget.style.setProperty('--widget-columns',safe.w);widget.style.setProperty('--widget-height',`${safe.h}px`)}
+  const layout=activeDashboardLayout(),pos=layout.widgetPositions[key]||{x:0,y:0};layout.widgetPositions[key]={x:Math.min(pos.x,12-safe.w),y:pos.y};renderDashboardCanvas();
   return safe;
 }
 function renderWidgetSettings() {
-  const names={focus:'專注時段',stats:'今日投入時間',tasks:'今天的任務',agenda:'接下來的行程',analysis:'本週時間分布',reflection:'今日小回顧',music:'YouTube 播放清單'};
+  const names={focus:'專注時段',stats:'今日投入時間',tasks:'今天的任務',agenda:'接下來的行程',analysis:'本週時間分布',reflection:'今日小回顧',music:'YouTube 播放清單',clock:'時鐘'};
   const layout=activeDashboardLayout();
-  $('#widgetSettings').innerHTML=layout.dashboardOrder.map((key,i)=>{const s=layout.widgetSizes[key];return `<div class="widget-setting" draggable="false"><label class="widget-setting-name"><input type="checkbox" data-widget-visible="${key}" ${layout.hiddenWidgets.includes(key)?'':'checked'}>${names[key]}</label><label class="widget-size-control">欄寬 <input type="range" min="3" max="12" step="1" value="${s.w}" data-widget-width="${key}" aria-label="${names[key]}欄寬"><output>${s.w}/12</output></label><label class="widget-size-control">高度 <input type="range" min="140" max="640" step="20" value="${s.h}" data-widget-height="${key}" aria-label="${names[key]}高度"><output>${s.h}px</output></label><button data-widget-move="up" data-widget-key="${key}" ${i===0?'disabled':''} aria-label="上移">↑</button><button data-widget-move="down" data-widget-key="${key}" ${i===layout.dashboardOrder.length-1?'disabled':''} aria-label="下移">↓</button></div>`}).join('');
+  $('#widgetSettings').innerHTML=layout.dashboardOrder.map((key,i)=>{const s=layout.widgetSizes[key];return `<div class="widget-setting" draggable="false"><label class="widget-setting-name"><input type="checkbox" data-widget-visible="${key}" ${layout.hiddenWidgets.includes(key)?'':'checked'}>${names[key]}</label><label class="widget-size-control">欄寬 <input type="range" min="3" max="12" step="1" value="${s.w}" data-widget-width="${key}" aria-label="${names[key]}欄寬"><output>${s.w}/12</output></label><label class="widget-size-control">高度 <input type="range" min="140" max="1200" step="20" value="${s.h}" data-widget-height="${key}" aria-label="${names[key]}高度"><output>${s.h}px</output></label><button data-widget-move="up" data-widget-key="${key}" ${i===0?'disabled':''} aria-label="上移">↑</button><button data-widget-move="down" data-widget-key="${key}" ${i===layout.dashboardOrder.length-1?'disabled':''} aria-label="下移">↓</button></div>`}).join('');
 }
 function fillCourseSelect(select,includeAll=false) { if(!select)return; const current=select.value; const first=includeAll?'<option value="all">所有課程</option>':'<option value="">不指定課程</option>'; select.innerHTML=first+state.courses.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(''); if([...select.options].some(o=>o.value===current))select.value=current; }
 function renderTaskList() {
@@ -181,7 +216,7 @@ function renderRecoveryPanels() {
   $('#deletedEvents').innerHTML=state.deletedEvents.length?state.deletedEvents.slice().reverse().map(e=>`<article class="trash-row"><div class="trash-copy"><div class="trash-title">${esc(e.title)}</div><div class="trash-meta">${esc(e.date)} · ${esc(e.start)}–${esc(e.end)}${e.place?` · ${esc(e.place)}`:''}</div></div><button class="trash-restore" type="button" data-restore-event="${esc(e.id)}" aria-label="還原行程：${esc(e.title)}">還原</button></article>`).join(''):'<div class="trash-empty">行程垃圾桶目前是空的。</div>';
   $('#deletedTasks').innerHTML=state.deletedTasks.length?state.deletedTasks.slice().reverse().map(t=>`<article class="trash-row"><div class="trash-copy"><div class="trash-title">${esc(t.title)}</div><div class="trash-meta">${esc(t.due||'無期限')}${t.time?` · ${esc(t.time)}`:t.allDay?' · 全天':''}${t.done?' · 已完成':''}</div></div><button class="trash-restore" type="button" data-restore-task="${esc(t.id)}" aria-label="還原待辦：${esc(t.title)}">還原</button></article>`).join(''):'<div class="trash-empty">待辦垃圾桶目前是空的。</div>';
 }
-function showPage(name) { const section=$(`#page-${name}`); if(!section)return; $$('.page').forEach(p=>p.classList.toggle('active',p===section)); $$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name)); window.scrollTo({top:0,behavior:'smooth'}); if(name==='calendar')renderCalendar(); }
+function showPage(name) { const section=$(`#page-${name}`); if(!section)return; $$('.page').forEach(p=>p.classList.toggle('active',p===section)); $$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name)); window.scrollTo({top:0,behavior:'smooth'}); if(name==='calendar')renderCalendar();if(name==='home')renderDashboard(); }
 function openModal(type,record=null) {
   const isTask=type==='task',isSession=type==='session',edit=!!record,form=$('#itemForm');
   $('#modalEyebrow').textContent=isTask?'任務與讀書計畫':isSession?'補上已投入的時間':'行程安排';
@@ -247,37 +282,45 @@ function initEvents() {
   $('#courseForm').onsubmit=e=>{e.preventDefault();const name=$('#courseName').value.trim();if(!name)return;if(state.courses.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('這個課程已經新增過了。');return;}state.courses.push({id:uid(),name,color:palette[state.courses.length%palette.length]});$('#courseName').value='';persist();renderAll();};
   $('#editDashboard').onclick=()=>{beginDashboardEdit();renderDashboard();renderSettings();};
   $('#saveDashboardEdit').onclick=saveDashboardEdit;$('#cancelDashboardEdit').onclick=cancelDashboardEdit;
+  $('#widgetLibrarySearch').addEventListener('input',renderWidgetLibrary);
+  $('#widgetLibrary').addEventListener('click',e=>{const button=e.target.closest('[data-library-add]');if(button){addDashboardItem(button.dataset.libraryAdd);renderDashboard();renderSettings();}});
   $('#widgetSettings').addEventListener('input',e=>{const width=e.target.dataset.widgetWidth,height=e.target.dataset.widgetHeight,key=width||height;if(!key)return;beginDashboardEdit();const s={...activeDashboardLayout().widgetSizes[key]};if(width)s.w=Number(e.target.value);if(height)s.h=Number(e.target.value);updateWidgetSize(key,s);const output=e.target.parentElement.querySelector('output');if(output)output.textContent=width?`${s.w}/12`:`${s.h}px`;syncDashboardEditControls();});
-  $('#widgetSettings').addEventListener('change',e=>{const key=e.target.dataset.widgetVisible;if(key){beginDashboardEdit();const layout=activeDashboardLayout();layout.hiddenWidgets=e.target.checked?layout.hiddenWidgets.filter(x=>x!==key):[...layout.hiddenWidgets,key];renderAll();return;}if(e.target.matches('[data-widget-width],[data-widget-height]')){renderDashboard();renderSettings();}});
+  $('#widgetSettings').addEventListener('change',e=>{const key=e.target.dataset.widgetVisible;if(key){beginDashboardEdit();const layout=activeDashboardLayout();layout.hiddenWidgets=e.target.checked?layout.hiddenWidgets.filter(x=>x!==key):[...layout.hiddenWidgets,key];renderAll();return;}if(e.target.matches('[data-widget-width],[data-widget-height]')){resolveDashboardCollisions(activeDashboardLayout());renderDashboard();renderSettings();}});
   $('#widgetSettings').addEventListener('click',e=>{const b=e.target.closest('[data-widget-move]');if(!b)return;beginDashboardEdit();const layout=activeDashboardLayout(),i=layout.dashboardOrder.indexOf(b.dataset.widgetKey),j=b.dataset.widgetMove==='up'?i-1:i+1;if(j<0||j>=layout.dashboardOrder.length)return;[layout.dashboardOrder[i],layout.dashboardOrder[j]]=[layout.dashboardOrder[j],layout.dashboardOrder[i]];renderAll();});
   const dashboard=$('#dashboardGrid');
   dashboard.addEventListener('pointerdown',e=>{
     if(!dashboardEditing)return;
-    const drag=e.target.closest('[data-widget-drag]'),resize=e.target.closest('[data-widget-resize]');if((!drag&&!resize)||e.button!==0)return;
+    const drag=e.target.closest('[data-widget-drag]'),resize=e.target.closest('[data-widget-resize]'),spacerDrag=e.target.closest('[data-spacer-drag]'),spacerResize=e.target.closest('[data-spacer-resize]');if((!drag&&!resize&&!spacerDrag&&!spacerResize)||e.button!==0)return;
+    if(spacerDrag||spacerResize){const id=(spacerDrag||spacerResize).dataset.spacerDrag||(spacerDrag||spacerResize).dataset.spacerResize,item=activeDashboardLayout().dashboardSpacers.find(s=>s.id===id);if(!item)return;e.preventDefault();widgetPointerAction={type:spacerDrag?'spacer-move':'spacer-resize',id,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startX:item.x,startY:item.y,startW:item.w,startH:item.h};return;}
     const key=(drag||resize).dataset.widgetDrag||(drag||resize).dataset.widgetResize,widget=$(`.widget[data-widget="${key}"]`);if(!widget)return;
     e.preventDefault();
-    if(drag){widgetPointerAction={type:'move',widget,pointerId:e.pointerId,moved:false};widget.classList.add('widget-dragging');}
-    else {const size=activeDashboardLayout().widgetSizes[key],rect=dashboard.getBoundingClientRect(),gap=parseFloat(getComputedStyle(dashboard).columnGap)||12,column=(rect.width-gap*11)/12;widgetPointerAction={type:'resize',widget,key,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startW:size.w,startH:size.h,column};widget.classList.add('widget-resizing');}
+    const layout=activeDashboardLayout(),pos=layoutRect(layout,key),size=layout.widgetSizes[key],{column,gap}=dashboardColumnMetrics();
+    if(drag){widgetPointerAction={type:'move',widget,key,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startX:pos.x,startY:matchMedia('(max-width: 760px)').matches?(parseFloat(widget.style.top)||0):pos.y,column,gap};widget.classList.add('widget-dragging');}
+    else {widgetPointerAction={type:'resize',widget,key,pointerId:e.pointerId,x:e.clientX,y:e.clientY,startW:size.w,startH:size.h,column,gap};widget.classList.add('widget-resizing');}
   });
+  $('#widgetLibrary').addEventListener('pointerdown',e=>{const tile=e.target.closest('[data-library-drag]');if(!dashboardEditing||!tile||e.button!==0)return;widgetPointerAction={type:'library',key:tile.dataset.libraryDrag,pointerId:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
   document.addEventListener('pointermove',e=>{
     const action=widgetPointerAction;if(!action||action.pointerId!==e.pointerId)return;
     if(action.type==='resize'){
-      updateWidgetSize(action.key,{w:action.startW+Math.round((e.clientX-action.x)/(action.column+12)),h:action.startH+Math.round((e.clientY-action.y)/20)*20});
+      const mobile=matchMedia('(max-width: 760px)').matches;updateWidgetSize(action.key,{w:mobile?action.startW:action.startW+Math.round((e.clientX-action.x)/(action.column+action.gap)),h:action.startH+Math.round((e.clientY-action.y)/20)*20});
       return;
     }
-    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.widget');if(!target||target===action.widget||target.parentElement!==$('#dashboardGrid'))return;
-    const r=target.getBoundingClientRect(),horizontal=Math.abs(e.clientX-(r.left+r.width/2))>Math.abs(e.clientY-(r.top+r.height/2));
-    const before=horizontal?e.clientX<r.left+r.width/2:e.clientY<r.top+r.height/2;
-    if(before)target.before(action.widget);else target.after(action.widget);action.moved=true;
+    if(action.type==='library'){if(Math.hypot(e.clientX-action.x,e.clientY-action.y)>8)action.moved=true;return;}
+    if(action.type==='move'){const layout=activeDashboardLayout(),rect=dashboard.getBoundingClientRect(),mobile=matchMedia('(max-width: 760px)').matches;const y=Math.max(0,Math.round((action.startY+e.clientY-action.y)/20)*20);if(mobile){const visible=layout.dashboardOrder.filter(k=>!layout.hiddenWidgets.includes(k)&&k!==action.key),targetY=y+layout.widgetSizes[action.key].h/2;let index=visible.findIndex(k=>{const item=$(`.widget[data-widget="${k}"]`,dashboard);return item&&(parseFloat(item.style.top)||0)+layout.widgetSizes[k].h/2>targetY;});if(index<0)index=visible.length;visible.splice(index,0,action.key);layout.dashboardOrder=[...visible,...layout.dashboardOrder.filter(k=>layout.hiddenWidgets.includes(k))];}else{const x=Math.max(0,Math.min(12-layout.widgetSizes[action.key].w,Math.round((e.clientX-rect.left+dashboard.scrollLeft)/(action.column+action.gap)-layout.widgetSizes[action.key].w/2)));layout.widgetPositions[action.key]={x,y};}renderDashboardCanvas();return;}
+    const item=activeDashboardLayout().dashboardSpacers.find(s=>s.id===action.id);if(!item)return;
+    if(action.type==='spacer-move'){const rect=dashboard.getBoundingClientRect(),{column,gap}=dashboardColumnMetrics();item.x=Math.max(0,Math.min(9,Math.round(Math.round((e.clientX-rect.left+dashboard.scrollLeft)/(column+gap)-item.w/2)/3)*3));item.y=Math.max(0,Math.round((action.startY+e.clientY-action.y)/20)*20);}
+    else {const {column,gap}=dashboardColumnMetrics();item.w=Math.max(3,Math.min(12-action.startX,action.startW+Math.round((e.clientX-action.x)/(column+gap))));item.h=Math.max(80,Math.min(1200,Math.round((action.startH+e.clientY-action.y)/20)*20));}
+    renderDashboardCanvas();
   });
   const finishWidgetPointer=e=>{
-    const action=widgetPointerAction;if(!action||action.pointerId!==e.pointerId)return;widgetPointerAction=null;action.widget.classList.remove('widget-dragging','widget-resizing');
-    if(action.type==='move'&&action.moved)dashboardDraft.dashboardOrder=[...$('#dashboardGrid').querySelectorAll('.widget')].map(x=>x.dataset.widget);
-    if(action.type==='move'&&!action.moved)return;
-    renderDashboard();renderSettings();
+    const action=widgetPointerAction;if(!action||action.pointerId!==e.pointerId)return;widgetPointerAction=null;
+    if(action.type==='library'){if(action.moved){const rect=dashboard.getBoundingClientRect();if(e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){const {column,gap}=dashboardColumnMetrics(),x=Math.max(0,Math.min(12-(activeDashboardLayout().widgetSizes[action.key]?.w||3),Math.floor((e.clientX-rect.left+dashboard.scrollLeft)/(column+gap)))),y=Math.max(0,Math.round((e.clientY-rect.top+dashboard.scrollTop)/20)*20);addDashboardItem(action.key,{x,y});renderSettings();}else renderWidgetLibrary();}return;}
+    if(action.widget)action.widget.classList.remove('widget-dragging','widget-resizing');if(['move','resize','spacer-move','spacer-resize'].includes(action.type))resolveDashboardCollisions(activeDashboardLayout());renderDashboard();renderSettings();
   };
   document.addEventListener('pointerup',finishWidgetPointer);document.addEventListener('pointercancel',finishWidgetPointer);
-  $('#resetDashboard').onclick=()=>{beginDashboardEdit();dashboardDraft.dashboardOrder=[...widgetKeys];dashboardDraft.hiddenWidgets=[];dashboardDraft.widgetSizes=defaultWidgetSizes();renderAll();};
+  dashboard.addEventListener('click',e=>{const slot=e.target.closest('[data-spacer-add]'),removeWidget=e.target.closest('[data-widget-remove]'),removeSpacer=e.target.closest('[data-spacer-remove]');if(slot){const[x,y]=slot.dataset.spacerAdd.split(':').map(Number);addDashboardItem('spacer',{x,y});}if(removeWidget){const layout=activeDashboardLayout(),key=removeWidget.dataset.widgetRemove;layout.dashboardOrder=layout.dashboardOrder.filter(x=>x!==key);layout.hiddenWidgets=layout.hiddenWidgets.filter(x=>x!==key);renderAll();}if(removeSpacer){const layout=activeDashboardLayout();layout.dashboardSpacers=layout.dashboardSpacers.filter(x=>x.id!==removeSpacer.dataset.spacerRemove);renderDashboard();}});
+  $('#resetDashboard').onclick=()=>{beginDashboardEdit();dashboardDraft.dashboardOrder=[...defaultDashboardOrder];dashboardDraft.hiddenWidgets=[];dashboardDraft.widgetSizes=defaultWidgetSizes();dashboardDraft.widgetPositions=packWidgetPositions([...defaultDashboardOrder,'clock'],dashboardDraft.widgetSizes);dashboardDraft.dashboardSpacers=[];renderAll();};
+  window.addEventListener('resize',renderDashboardCanvas);
   $('#legacyImportButton').onclick=scanLegacy;$('#legacyCloudImportButton').onclick=async()=>{if(!confirm('將以 Google 登入讀取舊 Firebase 專案中的個人資料，只讀取、不刪除舊資料。請使用舊版相同帳戶。要繼續嗎？'))return;try{const data=await window.legacyCloudMigration?.read();if(!data){toast('舊版雲端沒有可匯入的資料。');return;}const count=(data.events||[]).length+(data.deletedEvents||[]).length+(data.tasks||[]).length+(data.deletedTasks||[]).length;if(!count){toast('舊版雲端資料是空的。');return;}if(!confirm(`將從舊 Firebase 專案複製 ${count} 筆行程與任務到目前新版帳戶；舊資料不會變更。`))return;window.studyFlow.mergeSnapshot(data);toast('舊版雲端資料已複製至新版。');}catch(error){console.warn('Legacy cloud import failed',error);toast(error.message||'無法讀取舊版雲端資料。');}};
   $('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`studyflow-backup-${dayKey()}.json`;a.click();URL.revokeObjectURL(a.href);};
   $('#clearData').onclick=()=>{if(!confirm('確定清除目前新版帳戶的所有行程、任務與專注紀錄？此操作無法復原。'))return;state=defaultState();persist();renderAll();};
@@ -291,5 +334,5 @@ const saved=loadLocal(null); if(saved)state=saved;
 try{const active=JSON.parse(localStorage.getItem('studyFlow:activeTimer')||'null');if(active&&active.remaining>0){timer={...timer,...active};if(timer.startedAt){const elapsed=(Date.now()-timer.startedAt)/1000;timer.remaining=Math.max(0,timer.remaining-elapsed);if(timer.remaining>0)timer.startedAt=Date.now();else{timer.startedAt=null;timer.remaining=0;}}}}catch{}
 window.studyFlow={getSnapshot:()=>JSON.parse(JSON.stringify(state)),getGuestSnapshot:()=>loadLocal(null),applySnapshot:data=>replaceState(data),setSetting:(key,value)=>{state.settings[key]=value;persist();renderAll();},mergeSnapshot:data=>{const incoming=normalize(data);state=normalize({events:[...state.events,...incoming.events],deletedEvents:[...state.deletedEvents,...incoming.deletedEvents],tasks:[...state.tasks,...incoming.tasks],deletedTasks:[...state.deletedTasks,...incoming.deletedTasks],sessions:state.sessions,courses:state.courses,settings:state.settings});persist();renderAll();},switchUser:who=>{if((who||null)!==(currentUser||null)){timer={remaining:25*60,startedAt:null,originalMinutes:25,taskId:''};clearInterval(timerInterval);timerInterval=null;localStorage.removeItem('studyFlow:activeTimer');}currentUser=who||null;const incoming=loadLocal(currentUser);state=incoming||defaultState();renderAll();},setSyncStatus:(text)=>{$('#syncStatus').textContent=text||'';},clearData:()=>{state=defaultState();persist();renderAll();}};
 window.dailyPlanner={getSnapshot:()=>({events:state.events,tasks:state.tasks,deletedEvents:state.deletedEvents,deletedTasks:state.deletedTasks}),switchUser:who=>window.studyFlow.switchUser(who),applySnapshot:data=>window.studyFlow.applySnapshot(data),markGuestMigrated:()=>{}};
-initEvents(); renderAll();
+initEvents(); renderAll();setInterval(renderDashboardClock,1000);
 if(timer.startedAt)timerInterval=setInterval(timerTick,1000);if(timer.remaining<=0){const completedMinutes=timer.originalMinutes||25,completedTask=timer.taskId,task=state.tasks.find(x=>x.id===completedTask);timer={remaining:25*60,startedAt:null,originalMinutes:25,taskId:''};state.sessions.push({id:uid(),date:dayKey(),startedAt:'',durationMinutes:completedMinutes,taskId:completedTask,courseId:task?.courseId||'',category:task?.category||'自主學習',note:'計時結束後補存'});persist();}

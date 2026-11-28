@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=widgets-save-20261128-2">
+  <link rel="stylesheet" href="./styles.css?v=dashboard-library-20261128-1">
 </head>
 <body>
 <div class="app-shell">
@@ -39,7 +39,7 @@
       </div>
     </header>
     <div id="authStatus" class="auth-status" role="status" aria-live="polite" hidden></div>
-    <div id="dashboardEditor" class="dashboard-editor" role="region" aria-label="編輯首頁版面" hidden><span>拖曳卡片右上方的 ⠿ 移動，拖曳右下角調整大小。</span><div class="button-row"><button class="outline-button" id="cancelDashboardEdit" type="button">取消</button><button class="primary-button" id="saveDashboardEdit" type="button">儲存版面</button></div></div>
+    <div id="dashboardEditor" class="dashboard-editor" role="region" aria-label="編輯首頁版面" hidden><div class="dashboard-editor-toolbar"><span>拖曳小工具加入畫布；拖曳卡片 ⠿ 移動、右下角調整大小，空白格可建立透明留白。</span><div class="button-row"><button class="outline-button" id="cancelDashboardEdit" type="button">取消</button><button class="primary-button" id="saveDashboardEdit" type="button">儲存版面</button></div></div><section class="widget-library-panel" aria-label="小工具資料庫"><div class="library-heading"><div><strong>小工具</strong><small>拖曳或按＋加入首頁</small></div><input id="widgetLibrarySearch" class="soft-input" type="search" placeholder="搜尋小工具" aria-label="搜尋小工具"></div><div id="widgetLibrary" class="widget-library"></div></section></div>
     <section id="page-home" class="page active" aria-labelledby="homeTitle">
       <div class="page-heading"><div><p id="todayLabel" class="eyebrow"></p><h1 id="homeTitle">早安，今天先做一小步</h1><p class="muted">把想做的事記下來，再照自己的步調前進。</p></div><div class="button-row home-heading-actions"><button class="outline-button" id="editDashboard" type="button">調整版面</button><button class="primary-button" id="homeAddTask">＋ 快速新增</button></div></div>
       <div id="dashboardGrid" class="dashboard-grid">
@@ -50,6 +50,7 @@
         <section class="card widget analysis-widget" data-widget="analysis"><div class="card-head"><div><span class="eyebrow">回顧與調整</span><h2>本週時間分布</h2></div><button class="link-button" data-page="analysis">詳細分析　›</button></div><div id="homeCategoryChart" class="category-chart"></div></section>
         <section class="card widget reflection-widget" data-widget="reflection"><div class="card-head"><div><span class="eyebrow green">今日小回顧</span><h2 id="reflectionTitle">每一步都算數</h2></div></div><p id="reflectionText" class="muted">開始記錄任務或專注時間，這裡會呈現你的進度。</p><button class="link-button" data-page="settings">調整首頁模組　↗</button></section>
         <section class="card widget music-widget" data-widget="music"><div class="card-head"><div><span class="eyebrow green">專注音樂</span><h2>YouTube 播放清單</h2></div><button id="youtubeConnect" class="outline-button" type="button">連結 YouTube</button></div><p id="youtubeMusicStatus" class="hint" role="status" aria-live="polite">登入 Google 後，可選擇你的 YouTube 播放清單。</p><div id="youtubePlaylistControls" class="youtube-playlist-controls" hidden><label class="sr-only" for="youtubePlaylistSelect">選擇 YouTube 播放清單</label><select id="youtubePlaylistSelect" class="soft-select" aria-label="選擇 YouTube 播放清單"><option value="">選擇播放清單</option></select></div><div id="youtubePlayerWrap" class="youtube-player-wrap" hidden><iframe id="youtubePlayer" title="YouTube 播放清單播放器" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><a id="youtubeOpenPlaylist" class="youtube-open-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>若播放器無法播放，改在 YouTube 開啟播放清單 ↗</a><p class="youtube-privacy">連結時會請求 YouTube 唯讀權限，用來列出播放清單與檢查可嵌入影片；存取權杖不會保存。你選的播放清單名稱與 ID 會存入 StudyFlow 設定並在登入時同步至 Firebase；私人清單的影片 ID 只在目前頁面記憶體中暫用來組成播放佇列，不會保存。播放器載入與播放時會向 YouTube 傳送播放相關資料；若影片不允許嵌入，可在 YouTube 完整頁面播放。</p></section>
+        <section class="card widget clock-widget" data-widget="clock"><div class="card-head"><div><span class="eyebrow green">現在時間</span><h2>時鐘</h2></div><span class="stat-icon">◷</span></div><div id="dashboardClockTime" class="dashboard-clock-time">--:--</div><p id="dashboardClockDate" class="dashboard-clock-date"></p></section>
       </div>
     </section>
     <section id="page-calendar" class="page" aria-labelledby="calendarTitle">
@@ -81,7 +82,7 @@
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js?v=widgets-save-20261128-2"></script>
+<script type="module" src="./app.js?v=widgets-library-clock-20261128-1"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js"></script>
