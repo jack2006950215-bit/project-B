@@ -108,6 +108,35 @@
 .photo-frame img{display:block;width:100%;height:100%;object-fit:cover}.photo-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#849891;text-align:center}.photo-placeholder[hidden]{display:none}.photo-placeholder>span{font-size:28px;color:#9cb5a9}.photo-placeholder b{font-size:12px;font-weight:600}.photo-placeholder small{font-size:10px;color:#9ba9a4}.photo-actions{display:flex;align-items:center;gap:8px;margin-top:10px}.photo-actions .outline-button{padding:8px 12px}
 .analog-clock-face{width:min(100%,260px);border:1px solid #e0e6e3;border-radius:5px;background:#fff;box-shadow:0 8px 22px #263f3612;overflow:hidden}
 .analog-clock-face::before{display:none}
+
+/* Daily time-use timeline widget. */
+.time-timeline-widget .card-head{align-items:center;flex-wrap:wrap;padding-right:34px}
+.timeline-date-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.timeline-date-controls .soft-input{width:138px;padding:7px 8px;font-size:10px}
+.timeline-date-controls .icon-button{width:28px;height:28px;font-size:17px}
+.time-timeline-summary{margin:0 0 9px;color:#788a91;font-size:10px;font-variant-numeric:tabular-nums}
+.time-activity-shelf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.time-activity-chip{border:1px solid color-mix(in srgb,var(--activity-color) 40%,white);border-radius:9px;background:color-mix(in srgb,var(--activity-color) 12%,white);color:color-mix(in srgb,var(--activity-color) 75%,#354b54);padding:7px 9px;font-size:10px;font-weight:650;cursor:grab;touch-action:none;user-select:none}
+.time-activity-chip:active{cursor:grabbing}
+.time-activity-form{display:flex;gap:6px;margin:0 0 5px}
+.time-activity-form .soft-input{min-width:0;flex:1;padding:7px 9px;font-size:10px}
+.time-activity-form .outline-button{padding:6px 9px;font-size:10px}
+.time-timeline-hint{margin:5px 0 8px;color:#8c999d;font-size:9px;line-height:1.5}
+.time-timeline-track{position:relative;height:calc(100% - 225px);min-height:180px;max-height:720px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #e7eeeb;border-radius:10px;background:#fbfdfc;scrollbar-width:thin;touch-action:pan-y}
+.time-track-line{position:relative;height:1440px;margin-left:49px;border-left:1px solid #cfddd6;background:repeating-linear-gradient(to bottom,transparent 0,transparent 59px,#e8efeb 59px,#e8efeb 60px)}
+.time-hour-labels{position:absolute;top:0;left:0;width:42px;height:1440px}
+.time-hour-label{position:absolute;left:0;transform:translateY(-7px);font-size:9px;line-height:14px;color:#879790;font-variant-numeric:tabular-nums}
+.time-entry{position:absolute;z-index:1;left:5px;right:6px;min-height:15px;overflow:hidden;border-left:4px solid var(--entry-color);border-radius:6px;background:color-mix(in srgb,var(--entry-color) 18%,white);padding:2px 25px 5px 6px;cursor:grab;touch-action:none;user-select:none}
+.time-entry:active{cursor:grabbing}
+.time-entry b{display:block;overflow:hidden;color:#435b62;font-size:10px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.time-entry small{display:block;color:#75878b;font-size:9px;line-height:1.3;white-space:nowrap}
+.time-entry.is-short{padding-top:0;padding-bottom:0}
+.time-entry.is-short b{font-size:9px;line-height:15px}
+.time-entry.is-short small{display:none}
+.time-entry-delete{position:absolute;top:1px;right:2px;width:19px;height:19px;border:0;border-radius:6px;background:#ffffffb8;color:#7a8585;font-size:14px;line-height:1;cursor:pointer}
+.time-entry-resize{position:absolute;right:0;bottom:0;left:0;height:8px;cursor:ns-resize;touch-action:none}
+.time-entry-resize::after{position:absolute;right:7px;bottom:3px;left:7px;height:2px;border-radius:2px;background:#536d7044;content:""}
+@media(max-width:760px){.timeline-date-controls{gap:3px}.timeline-date-controls .soft-input{width:125px}.time-timeline-track{max-height:520px}.time-activity-chip{padding:7px 8px}}
 .analog-ticks{position:absolute;inset:0;z-index:0;pointer-events:none}
 .analog-tick{position:absolute;top:9%;left:calc(50% - 1px);width:2px;height:4%;border-radius:2px;background:#8f9994;transform:rotate(var(--tick-angle));transform-origin:50% 1025%}
 .analog-tick.major{top:6.5%;height:7%;width:4px;left:calc(50% - 2px);background:#18211e;transform-origin:50% 621%}
