@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f4">
-  <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
+  <meta name="description" content="把課業期限拆成讀書步驟，安排專注時間，回顧學習與生活收支。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=time-timeline-scroll-20261128-1">
+  <link rel="stylesheet" href="./styles.css?v=study-sprint-ledger-20261128-1">
 </head>
 <body>
 <div class="app-shell">
@@ -16,11 +16,14 @@
       <button class="nav-link active" data-page="home"><span>⌂</span>今日總覽</button>
       <button class="nav-link" data-page="calendar"><span>▦</span>行事曆</button>
       <button class="nav-link" data-page="tasks"><span>☑</span>任務清單</button>
+      <button class="nav-link" data-page="studyplans"><span>✦</span>課業衝刺</button>
       <button class="nav-link" data-page="focus"><span>◷</span>專注紀錄</button>
       <button class="nav-link" data-page="analysis"><span>▥</span>學習分析</button>
+      <button class="nav-link" data-page="budget"><span>＄</span>記帳</button>
     </nav>
     <div class="side-label side-label-spaced">快速開始</div>
     <button class="quick-action" id="quickTask"><span class="quick-icon">＋</span>新增任務</button>
+    <button class="quick-action" data-page="studyplans"><span class="quick-icon violet">✦</span>建立報告／考試計畫</button>
     <button class="quick-action" id="quickFocus"><span class="quick-icon violet">▶</span>開始專注</button>
     <div class="sidebar-bottom">
       <div class="weekly-mini"><span>本週完成任務</span><strong id="weekDoneCount">0 <small>項</small></strong><span class="good">慢慢前進</span></div>
@@ -66,6 +69,11 @@
       <div class="task-filters"><select id="taskCourseFilter" class="soft-select"><option value="all">所有課程</option></select><select id="taskStatusFilter" class="soft-select"><option value="open">未完成</option><option value="all">全部任務</option><option value="done">已完成</option></select><input id="taskSearch" class="soft-input" type="search" placeholder="搜尋任務" aria-label="搜尋任務"></div>
       <div class="card"><div class="card-head"><h2>任務</h2><div class="section-actions"><span id="taskListCount" class="muted"></span><button id="taskTrashToggle" class="trash-toggle" type="button" data-trash-toggle aria-expanded="false" aria-controls="taskTrashPanel">🗑 待辦垃圾桶 <span id="taskTrashCount" class="count-pill">0</span></button></div></div><div id="allTasksList" class="task-list"></div><section id="taskTrashPanel" class="trash-panel" aria-label="待辦垃圾桶" hidden><h3>待辦垃圾桶</h3><div id="deletedTasks" class="trash-list"></div></section></div>
     </section>
+    <section id="page-studyplans" class="page" aria-labelledby="studyPlansTitle">
+      <div class="page-heading"><div><p class="eyebrow">把期限變成每天做得到的一步</p><h1 id="studyPlansTitle">課業衝刺計畫</h1><p class="muted">建立報告或考試目標，StudyFlow 會拆成階段任務並排到期限前。</p></div></div>
+      <section class="card study-plan-create"><div class="card-head"><div><span class="eyebrow green">開始一份新計畫</span><h2>報告／考試準備</h2></div></div><form id="studyPlanForm" class="study-plan-form"><label class="form-field"><span>報告或考試名稱 *</span><input id="studyPlanTitle" class="soft-input" maxlength="100" required placeholder="例如：心理學期中考、行銷企劃報告"></label><div class="form-row"><label class="form-field"><span>準備類型</span><select id="studyPlanKind" class="soft-select"><option value="report">報告</option><option value="exam">考試</option></select></label><label class="form-field"><span>所屬課程</span><select id="studyPlanCourse" class="soft-select"><option value="">不指定課程</option></select></label><label class="form-field"><span>截止日期 *</span><input id="studyPlanDue" class="soft-input" type="date" required></label></div><p class="hint">建立後會產生四個準備階段，安排在今天到截止日之間；每個階段也會出現在任務清單與行事曆。</p><button class="primary-button" type="submit">建立計畫並安排步驟</button></form></section>
+      <div class="study-plan-list-head"><div><span class="eyebrow">追蹤課業進度</span><h2>我的計畫</h2></div><button class="outline-button" data-page="tasks">查看所有任務</button></div><div id="studyPlanList" class="study-plan-list"></div>
+    </section>
     <section id="page-focus" class="page" aria-labelledby="focusPageTitle">
       <div class="page-heading"><div><p class="eyebrow">投入一段專注時間</p><h1 id="focusPageTitle">專注紀錄</h1><p class="muted">計時或手動補記，慢慢了解時間花在哪裡。</p></div><button class="outline-button" id="manualLogButton">＋ 手動補記</button></div>
       <div class="focus-page-grid"><section class="card focus-large"><span class="eyebrow green">現在只做眼前的一步</span><label for="focusTaskSelectPage" class="field-label">連結任務（選填）</label><select id="focusTaskSelectPage" class="soft-select"><option value="">不連結任務</option></select><div class="timer-display large" id="timerDisplayPage">25:00</div><div class="timer-presets centered"><button data-minutes="15">15 分鐘</button><button class="selected" data-minutes="25">25 分鐘</button><button data-minutes="45">45 分鐘</button></div><div class="button-row centered"><button class="primary-button" id="timerStartPage">開始專注</button><button class="outline-button" id="timerResetPage">重設</button></div><p class="hint centered" id="focusPageStatus">結束後會保留這次專注紀錄。</p></section><section class="card"><div class="card-head"><div><span class="eyebrow">累積投入</span><h2 id="focusPageWeekTotal">本週 0 分鐘</h2></div></div><div id="focusHistory" class="history-list"></div></section></div>
@@ -75,6 +83,12 @@
       <div class="metric-grid"><div class="card metric-card"><span class="eyebrow">投入時間</span><strong id="analysisMinutes">0 分鐘</strong><small id="analysisCompare">選定期間</small></div><div class="card metric-card"><span class="eyebrow">完成任務</span><strong id="analysisDone">0 項</strong><small>依任務完成日期統計</small></div><div class="card metric-card"><span class="eyebrow">專注時段</span><strong id="analysisSessions">0 次</strong><small>包含計時與手動紀錄</small></div></div>
       <div class="analysis-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">每日投入</span><h2>時間趨勢</h2></div></div><div id="dailyChart" class="daily-chart"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">依類別統計</span><h2>時間分布</h2></div></div><div id="analysisCategoryChart" class="category-chart"></div></section></div>
     </section>
+    <section id="page-budget" class="page" aria-labelledby="budgetTitle">
+      <div class="page-heading"><div><p class="eyebrow">看見生活與學習支出的去向</p><h1 id="budgetTitle">學生記帳</h1><p class="muted">記錄日常收入與支出，掌握每月結餘及常見花費。</p></div><label class="ledger-month-picker">統計月份<input id="ledgerMonth" class="soft-input" type="month"></label></div>
+      <div class="metric-grid ledger-metrics"><div class="card metric-card"><span class="eyebrow">本月收入</span><strong id="ledgerIncomeTotal">NT$0</strong><small>生活費、打工與獎學金</small></div><div class="card metric-card"><span class="eyebrow">本月支出</span><strong id="ledgerExpenseTotal">NT$0</strong><small>依你記錄的項目加總</small></div><div class="card metric-card"><span class="eyebrow">本月結餘</span><strong id="ledgerBalance">NT$0</strong><small id="ledgerMonthLabel"></small></div></div>
+      <div class="ledger-layout"><section class="card"><div class="card-head"><div><span class="eyebrow green">快速記錄</span><h2>新增一筆</h2></div></div><form id="ledgerForm" class="ledger-form"><input id="ledgerEntryId" type="hidden"><label class="form-field"><span>類型</span><select id="ledgerType" class="soft-select"><option value="expense">支出</option><option value="income">收入</option></select></label><div class="form-row"><label class="form-field"><span>金額（新台幣） *</span><input id="ledgerAmount" class="soft-input" type="number" min="1" step="1" required placeholder="例如 120"></label><label class="form-field"><span>日期</span><input id="ledgerDate" class="soft-input" type="date" required></label></div><label class="form-field"><span>分類</span><select id="ledgerCategory" class="soft-select"></select></label><label class="form-field"><span>備註（選填）</span><input id="ledgerNote" class="soft-input" maxlength="120" placeholder="例如：午餐、影印講義"></label><div class="button-row"><button id="ledgerSaveButton" class="primary-button" type="submit">新增紀錄</button><button id="ledgerCancelEdit" class="outline-button" type="button" hidden>取消修改</button></div></form></section><section class="card"><div class="card-head"><div><span class="eyebrow">本月支出</span><h2>花費分類</h2></div></div><div id="ledgerCategoryBreakdown" class="category-chart"></div></section></div>
+      <section class="card ledger-history"><div class="card-head"><div><span class="eyebrow">逐筆查看與修改</span><h2>收支紀錄</h2></div></div><div id="ledgerEntriesList" class="ledger-list"></div></section>
+    </section>
     <section id="page-settings" class="page" aria-labelledby="settingsTitle">
       <div class="page-heading"><div><p class="eyebrow">依照自己的習慣設定</p><h1 id="settingsTitle">設定與資料</h1><p class="muted">管理課程、首頁版面和你的資料。</p></div></div>
       <div class="settings-grid"><section class="card"><div class="card-head"><div><span class="eyebrow">首頁個人化</span><h2>首頁模組</h2></div><button id="resetDashboard" class="link-button">恢復預設</button></div><p class="hint">可固定欄位位置並自訂文字、邊框、背景顏色或背景照片；完成後按版面編輯列的「儲存版面」。背景照片保存在這台裝置。</p><div id="widgetSettings" class="widget-settings"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">快速分類</span><h2>我的課程</h2></div></div><form id="courseForm" class="course-form"><input id="courseName" class="soft-input" maxlength="40" placeholder="例如：統計學" aria-label="課程名稱"><button class="primary-button" type="submit">新增</button></form><div id="courseList" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">舊版資料</span><h2>匯入舊版行程與待辦</h2></div></div><p class="muted">舊版網頁和此新版保留不同資料副本。匯入會複製瀏覽器中找到的資料，不會刪除舊資料。</p><div class="button-row"><button id="legacyImportButton" class="outline-button">掃描舊版本機資料</button><button id="legacyCloudImportButton" class="outline-button">匯入舊版雲端資料</button></div><div id="legacyImportList" class="legacy-import-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料保留</span><h2>垃圾桶與還原</h2></div></div><div id="recoveryBin" class="course-list"></div></section><section class="card"><div class="card-head"><div><span class="eyebrow">資料管理</span><h2>匯出或清除</h2></div></div><p class="muted">匯出個人資料備份。清除目前新版的本機資料與雲端資料前會再次確認。</p><div class="button-row"><button id="exportData" class="outline-button">下載備份 JSON</button><button id="clearData" class="danger-button">清除目前帳戶資料</button></div></section></div>
@@ -83,7 +97,7 @@
     </section>
     <footer class="app-footer">拾光 StudyFlow　·　每一步都算數</footer>
   </main>
-  <nav class="mobile-nav" aria-label="手機導覽"><button class="mobile-nav-item active" data-page="home"><span>⌂</span>總覽</button><button class="mobile-nav-item" data-page="calendar"><span>▦</span>行事曆</button><button class="mobile-nav-item" data-page="tasks"><span>☑</span>任務</button><button class="mobile-nav-item" data-page="focus"><span>◷</span>專注</button><button class="mobile-nav-item" data-page="analysis"><span>▥</span>分析</button><button class="mobile-nav-item" data-page="settings"><span>⚙</span>設定</button></nav>
+  <nav class="mobile-nav" aria-label="手機導覽"><button class="mobile-nav-item active" data-page="home"><span>⌂</span>總覽</button><button class="mobile-nav-item" data-page="calendar"><span>▦</span>行事曆</button><button class="mobile-nav-item" data-page="tasks"><span>☑</span>任務</button><button class="mobile-nav-item" data-page="studyplans"><span>✦</span>課業</button><button class="mobile-nav-item" data-page="focus"><span>◷</span>專注</button><button class="mobile-nav-item" data-page="budget"><span>＄</span>記帳</button><button class="mobile-nav-item" data-page="analysis"><span>▥</span>分析</button><button class="mobile-nav-item" data-page="settings"><span>⚙</span>設定</button></nav>
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -111,7 +125,7 @@
 </svg>
 </template>
 
-<script type="module" src="./app.js?v=time-timeline-scroll-20261128-1"></script>
+<script type="module" src="./app.js?v=study-sprint-ledger-20261128-1"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js?v=pet-doubletap-20261128-1"></script>
