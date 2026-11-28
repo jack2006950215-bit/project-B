@@ -116,7 +116,8 @@
 .timeline-date-controls .icon-button{width:28px;height:28px;font-size:17px}
 .time-timeline-summary{margin:0 0 9px;color:#788a91;font-size:10px;font-variant-numeric:tabular-nums}
 .time-activity-shelf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.time-activity-chip{border:1px solid color-mix(in srgb,var(--activity-color) 40%,white);border-radius:9px;background:color-mix(in srgb,var(--activity-color) 12%,white);color:color-mix(in srgb,var(--activity-color) 75%,#354b54);padding:7px 9px;font-size:10px;font-weight:650;cursor:grab;touch-action:none;user-select:none}
+.time-activity-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid color-mix(in srgb,var(--activity-color) 40%,white);border-radius:9px;background:color-mix(in srgb,var(--activity-color) 12%,white);color:color-mix(in srgb,var(--activity-color) 75%,#354b54);padding:6px 9px;font-size:10px;font-weight:650;cursor:grab;touch-action:none;user-select:none}
+.time-activity-chip small{font-size:8px;font-weight:500;opacity:.8}
 .time-activity-chip:active{cursor:grabbing}
 .time-activity-form{display:flex;gap:6px;margin:0 0 5px}
 .time-activity-form .soft-input{min-width:0;flex:1;padding:7px 9px;font-size:10px}
@@ -136,7 +137,7 @@
 .time-entry-delete{position:absolute;top:1px;right:2px;width:19px;height:19px;border:0;border-radius:6px;background:#ffffffb8;color:#7a8585;font-size:14px;line-height:1;cursor:pointer}
 .time-entry-resize{position:absolute;right:0;bottom:0;left:0;height:8px;cursor:ns-resize;touch-action:none}
 .time-entry-resize::after{position:absolute;right:7px;bottom:3px;left:7px;height:2px;border-radius:2px;background:#536d7044;content:""}
-@media(max-width:760px){.timeline-date-controls{gap:3px}.timeline-date-controls .soft-input{width:125px}.time-timeline-track{max-height:520px}.time-activity-chip{padding:7px 8px}}
+@media(max-width:760px){.timeline-date-controls{gap:3px}.timeline-date-controls .soft-input{width:125px}.time-timeline-track{max-height:520px}.time-activity-chip{padding:6px 8px}}
 .analog-ticks{position:absolute;inset:0;z-index:0;pointer-events:none}
 .analog-tick{position:absolute;top:9%;left:calc(50% - 1px);width:2px;height:4%;border-radius:2px;background:#8f9994;transform:rotate(var(--tick-angle));transform-origin:50% 1025%}
 .analog-tick.major{top:6.5%;height:7%;width:4px;left:calc(50% - 2px);background:#18211e;transform-origin:50% 621%}
