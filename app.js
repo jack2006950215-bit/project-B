@@ -79,7 +79,7 @@ function agendaMarkup(item) { const r=item.record; return `<div class="agenda-it
 function renderDashboard() {
   const today=dayKey(),openTasks=state.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'').localeCompare(b.time||''));
   const size=key=>state.settings.widgetSizes[key]||defaultWidgetSizes()[key];
-  const previewLimit=key=>Math.max(2,Math.min(20,Math.floor((size(key).w/6)*(size(key).h/240)*4)));
+  const previewLimit=key=>Math.max(2,Math.min(20,Math.floor((size(key).w/6)*(size(key).h/320)*2)));
   const taskLimit=previewLimit('tasks'),todayOpenTasks=tasksOn(today),futureTasks=openTasks.filter(t=>t.due>today);
   const visibleTasks=(todayOpenTasks.length?todayOpenTasks:futureTasks).slice(0,taskLimit);
   const visibleTaskIds=new Set(visibleTasks.map(t=>t.id));
