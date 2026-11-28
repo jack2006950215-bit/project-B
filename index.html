@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課程、作業、行程與專注時間放在同一個空間。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=widget-appearance-20261128-1">
+  <link rel="stylesheet" href="./styles.css?v=study-buddy-20261128-1">
 </head>
 <body>
 <div class="app-shell">
@@ -85,9 +85,35 @@
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<aside id="studyBuddy" class="study-buddy" aria-label="拾光小夥伴">
+  <div id="buddyBubble" class="buddy-bubble" role="status" aria-live="polite" hidden></div>
+  <button id="buddyButton" class="buddy-button" type="button" aria-label="和小拾說話" aria-describedby="buddyBubble">
+    <svg class="buddy-character" viewBox="0 0 120 138" aria-hidden="true" focusable="false">
+      <ellipse class="buddy-shadow" cx="61" cy="130" rx="32" ry="6"/>
+      <path class="buddy-back-hair" d="M24 52Q19 23 45 16Q77 5 95 27Q108 42 99 83L91 104Q82 115 70 102H43Q29 112 21 98L18 72Z"/>
+      <path class="buddy-body" d="M37 87Q26 96 25 119L40 126L59 115L77 126L94 118Q93 98 80 87Z"/>
+      <path class="buddy-shirt" d="M45 87L60 101L74 87L83 92L78 122L60 114L42 122L37 92Z"/>
+      <path class="buddy-book" d="M74 99Q86 95 95 102L95 119Q84 114 74 121Z"/>
+      <path class="buddy-book-line" d="M78 103L90 106M78 109L90 112"/>
+      <path class="buddy-face" d="M31 51Q31 25 59 24Q88 24 89 52L86 72Q81 91 61 94Q41 92 35 75Z"/>
+      <path class="buddy-fringe" d="M31 53Q28 30 48 22Q69 14 85 30Q92 38 89 51Q79 42 71 38Q61 52 34 56Z"/>
+      <path class="buddy-fringe-highlight" d="M43 29Q55 20 68 25"/>
+      <path class="buddy-eye" d="M43 61Q48 54 54 61M67 61Q73 54 78 61"/>
+      <circle class="buddy-eye-spark" cx="49" cy="59" r="1.4"/><circle class="buddy-eye-spark" cx="73" cy="59" r="1.4"/>
+      <path class="buddy-cheek" d="M35 69Q41 66 45 70M76 70Q81 66 86 69"/>
+      <path class="buddy-smile" d="M55 71Q60 76 66 71"/>
+      <path class="buddy-hairpin" d="M79 33L85 27L91 33L85 39Z"/><circle class="buddy-hairpin-dot" cx="85" cy="33" r="1.5"/>
+      <path class="buddy-arm" d="M35 96Q26 91 22 100L19 111Q21 116 26 113L38 105M84 96Q94 91 99 100L102 111Q100 116 95 113L82 105"/>
+      <path class="buddy-sleeve" d="M28 96L38 101L34 110L23 105Z M82 101L92 96L98 105L87 110Z"/>
+      <path class="buddy-star" d="M28 36L30 41L35 43L30 45L28 50L26 45L21 43L26 41Z"/>
+    </svg>
+    <span class="buddy-name">小拾</span>
+  </button>
+</aside>
 <script type="module" src="./app.js?v=widget-appearance-20261128-1"></script>
 <script type="module" src="./auth.js?v=playlist-20261127-4"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js"></script>
 <script type="module" src="./youtube.js?v=widgets-save-20261128-2"></script>
+<script type="module" src="./mascot.js?v=study-buddy-20261128-1"></script>
 </body></html>
