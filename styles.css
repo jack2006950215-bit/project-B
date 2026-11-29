@@ -402,3 +402,9 @@
 .text-box-resize-handle{position:absolute;right:-10px;bottom:-10px;width:20px;height:20px;padding:0;border:2px solid #fff;border-radius:6px;background:#37816d;color:#fff;font-size:10px;line-height:16px;cursor:nwse-resize;pointer-events:auto;touch-action:none}
 .dashboard-editor-toolbar #editTextBoxes[aria-pressed="true"]{background:#eaf4f1;border-color:#b8d7ca;color:#367d6b}
 @media(max-width:760px){.dashboard-editor-toolbar{align-items:flex-start;flex-direction:column}.dashboard-editor-toolbar .button-row{width:100%;justify-content:flex-end;flex-wrap:wrap}.text-box-resize-handle{width:24px;height:24px}}
+.widget[data-widget="tasks"] .task-name{font-size:var(--task-widget-font-size,13px)}
+.text-box-font-control{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #dce5e2;border-radius:10px;background:#fff;color:#647986;font-size:11px;white-space:nowrap}
+.text-box-font-control[hidden]{display:none}
+.text-box-font-control input{width:100px;accent-color:var(--green)}
+.text-box-font-control output{min-width:34px;color:#687c82;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.text-box-font-control{width:100%;justify-content:space-between}.text-box-font-control input{flex:1}}
