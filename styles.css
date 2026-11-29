@@ -370,3 +370,23 @@
 @container focus-widget (max-height:230px){.timer-presets,#focusStatus{display:none}}
 @container focus-widget (max-height:170px){.soft-select{display:none}.card-head{margin-bottom:3px!important}.timer-row{margin:3px 0!important}.timer-display{font-size:clamp(22px,20cqh,32px)!important}}
 @container focus-widget (max-width:300px){.timer-row{align-items:flex-start;flex-direction:column}.timer-buttons{width:100%}.stat-icon{display:none}}
+
+/* Fine tune the visual scale inside selected dashboard widgets. */
+.timer-presets{flex-wrap:wrap;align-items:center}
+.timer-custom-form{display:flex;align-items:center;gap:5px}
+.timer-custom-form[hidden]{display:none!important}
+.timer-custom-form input{width:118px;min-width:0;padding:6px 8px;font-size:10px}
+.timer-custom-form button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 10px;color:#617886;font-size:10px}
+.timer-custom-form button:hover{border-color:#b7cdc5;color:var(--green)}
+.widget-content-scale{min-width:0}
+#dashboardGrid .widget[data-widget="clock"]>.widget-content-scale{height:100%;display:flex;flex-direction:column}
+#dashboardGrid .widget[data-widget="clock"] .dashboard-clock-time{flex:1;display:flex;align-items:center;margin:0;font-size:clamp(32px,min(36cqh,18cqi),160px);line-height:1.02;white-space:nowrap}
+.widget-content-scale[data-widget-content="focus"] .timer-presets{row-gap:5px}
+.widget-content-scale[data-widget-content="focus"] .timer-custom-form{flex-wrap:wrap}
+.widget-content-scale[data-widget-content="focus"] .timer-display{white-space:nowrap}
+.widget-content-scale[data-widget-content="tasks"] .task-name{overflow-wrap:anywhere}
+.widget-content-scale[data-widget-content="tasks"] .task-actions{flex-wrap:wrap}
+.widget-content-scale-control{grid-column:span 2}
+.widget-content-scale-control input{width:100%;accent-color:var(--green)}
+.widget-content-scale-control output{color:#687c82;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.widget-content-scale-control{grid-column:span 2}.timer-custom-form input{width:110px}}
