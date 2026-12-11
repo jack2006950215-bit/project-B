@@ -48,7 +48,7 @@ function packWidgetPositions(order,sizes) {
   for(const key of order){const w=sizes[key]?.w||6,h=sizes[key]?.h||200;if(x+w>12){x=0;y=Math.ceil((y+rowHeight+16)/20)*20;rowHeight=0;}positions[key]={x,y};x+=w;rowHeight=Math.max(rowHeight,h);}
   return positions;
 }
-const defaultState = () => ({schemaVersion:8, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],timeEntries:[],studyPlans:[],studyBlocks:[],ledgerEntries:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),widgetContentScale:{clock:100,focus:100,tasks:100},taskWidgetFontSize:13,widgetElementBoxes:{},dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),studyTaskTemplates:defaultStudyTaskTemplates(),timeActivities:defaultTimeActivities(),calendarView:'week',companionPet:'xiaoshi',companionPosition:null,companionVisible:true,companionMotion:true}});
+const defaultState = () => ({schemaVersion:8, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],timeEntries:[],studyPlans:[],studyBlocks:[],ledgerEntries:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),widgetContentScale:{clock:100,focus:100,tasks:100},taskWidgetFontSize:13,widgetElementBoxes:{},dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),studyTaskTemplates:defaultStudyTaskTemplates(),timeActivities:defaultTimeActivities(),ledgerPresets:[],calendarView:'week',companionPet:'xiaoshi',companionPosition:null,companionVisible:true,companionMotion:true}});
 let state = defaultState();
 let currentUser = null;
 let renderedCompanionPet='';
@@ -104,6 +104,8 @@ function normalize(input) {
   result.settings.taskTemplates=savedTemplates.map(t=>({id:String(t.id||uid()),title:String(t.title||'').trim().slice(0,100),category:String(t.category||'個人').slice(0,30),repeat:['none','daily','weekly','monthly'].includes(t.repeat)?t.repeat:'none',estimatedMinutes:Math.max(0,Math.min(1440,Math.round(Number(t.estimatedMinutes)||0)))})).filter(t=>t.title);
   const savedStudyTemplates=Array.isArray(s.settings?.studyTaskTemplates)?s.settings.studyTaskTemplates:defaultStudyTaskTemplates();
   result.settings.studyTaskTemplates=savedStudyTemplates.map(t=>({id:String(t.id||uid()),title:String(t.title||'').trim().slice(0,100),estimatedMinutes:Math.max(0,Math.min(600,Math.round(Number(t.estimatedMinutes)||30)))})).filter(t=>t.title);
+  const savedLedgerPresets=Array.isArray(s.settings?.ledgerPresets)?s.settings.ledgerPresets:[];
+  result.settings.ledgerPresets=savedLedgerPresets.map(item=>({id:String(item.id||uid()),title:String(item.title||'').trim().slice(0,40),category:String(item.category||'餐飲').slice(0,30),amount:Math.max(0,Math.round((Number(item.amount)||0)*100)/100),note:String(item.note||'').slice(0,120)})).filter(item=>item.title);
   const savedActivities=Array.isArray(s.settings?.timeActivities)?s.settings.timeActivities:defaultTimeActivities();
   result.settings.timeActivities=savedActivities.map((a,i)=>({id:String(a.id||uid()),name:String(a.name||'').trim().slice(0,30),color:/^#[0-9a-f]{6}$/i.test(a.color||'')?a.color:palette[i%palette.length]})).filter(a=>a.name);
   if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...defaultDashboardOrder];
@@ -371,13 +373,32 @@ function renderTaskList() {
   $('#taskListCount').textContent=`${list.length} 項`; $('#allTasksList').innerHTML=sections.length?sections.join(''):'<div class="empty-state">目前沒有符合條件的任務。可以先快速新增一項。</div>';
   const selects=[$('#focusTaskSelect'),$('#focusTaskSelectPage')]; for(const sel of selects){const prev=sel.value;sel.innerHTML='<option value="">選擇一項任務（選填）</option>'+state.tasks.filter(t=>!t.done).map(t=>`<option value="${esc(t.id)}">${t.taskType==='study'?'讀書 · ':'待辦 · '}${esc(t.title)}</option>`).join('');sel.value=prev&&taskById(prev)?prev:'';}
 }
+function hourlyTaskMarkup(task,{open=false}={}) {
+  const time=task.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)?task.time:'';
+  const start=time?clockMinutes(time):0,duration=Math.max(15,Math.min(1440-start,Number(task.estimatedMinutes)||60)),top=start*.8,height=Math.max(24,duration*.8);
+  const title=`<button class="hourly-entry-title" type="button" data-edit-task="${esc(task.id)}">${esc(task.title)}</button>`;
+  if(open)return `<article class="hourly-open-task"><button class="check-button ${task.done?'checked':''}" type="button" data-toggle-task="${esc(task.id)}" aria-label="完成${esc(task.title)}">${task.done?'✓':''}</button><span>${title}<small>${esc(task.due||'無期限')}${task.estimatedMinutes?` · 約 ${task.estimatedMinutes} 分鐘`:''}</small></span></article>`;
+  return `<article class="hourly-entry task" style="top:${top}px;height:${height}px" title="${esc(task.title)}"><span class="hourly-entry-time">${esc(time)}</span>${title}<button class="hourly-entry-done" type="button" data-toggle-task="${esc(task.id)}" aria-label="完成${esc(task.title)}">✓</button></article>`;
+}
+function hourlyEventMarkup(event) {
+  const start=clockMinutes(event.start),end=clockMinutes(event.end),duration=Math.max(15,Math.min(1440-start,end-start)),top=start*.8,height=Math.max(24,duration*.8),color=/^#[0-9a-f]{6}$/i.test(event.color||'')?event.color:'#d9a65c';
+  return `<article class="hourly-entry event ${event.courseId?'course':''}" style="top:${top}px;height:${height}px;--entry-color:${color}" title="${esc(event.title)}"><span class="hourly-entry-time">${esc(event.start)}–${esc(event.end)}</span><button class="hourly-entry-title" type="button" data-edit-event="${esc(event.id)}">${esc(event.title)}</button>${event.place?`<small class="hourly-entry-place">${esc(event.place)}</small>`:''}</article>`;
+}
+function renderHourlyWeek(dates) {
+  const dayNames=['一','二','三','四','五','六','日'],keys=dates.map(dayKey);
+  const heads=dates.map((date,index)=>{const key=keys[index];return `<button class="hourly-day-head ${key===dayKey(selectedDate)?'selected':''} ${key===dayKey()?'today':''}" type="button" data-select-date="${key}"><span>${dayNames[index]}</span><strong>${date.getDate()}</strong></button>`}).join('');
+  const unscheduled=keys.map(key=>`<div class="hourly-open-task-column">${tasksOn(key).filter(task=>!task.time||!/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)).map(task=>hourlyTaskMarkup(task,{open:true})).join('')||'<span class="hourly-no-open-tasks">—</span>'}</div>`).join('');
+  const axis=Array.from({length:24},(_,hour)=>`<span>${String(hour).padStart(2,'0')}:00</span>`).join('');
+  const lanes=keys.map(key=>`<div class="hourly-day-lane" aria-label="${key} 時段">${eventsOn(key).map(hourlyEventMarkup).join('')}${tasksOn(key).filter(task=>task.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)).map(task=>hourlyTaskMarkup(task)).join('')}</div>`).join('');
+  return `<div class="hourly-week-scroll"><div class="hourly-week-grid"><div class="hourly-week-corner">星期</div><div class="hourly-week-heads">${heads}</div><div class="hourly-week-open-label">待安排</div><div class="hourly-week-open-columns">${unscheduled}</div><div class="hourly-week-axis">${axis}</div><div class="hourly-week-lanes">${lanes}</div></div></div>`;
+}
 function renderCalendar() {
   const grid=$('#calendarGrid'); grid.className=`calendar-grid ${currentView}`; $('#calendarRange').textContent=currentView==='week'?`${mondayOf(calendarCursor).toLocaleDateString('zh-TW',{month:'long',day:'numeric'})} - ${shiftDay(mondayOf(calendarCursor),6).toLocaleDateString('zh-TW',{month:'long',day:'numeric'})}`:calendarCursor.toLocaleDateString('zh-TW',{year:'numeric',month:'long'});
   const dates=[];
   if(currentView==='week'){const first=mondayOf(calendarCursor);for(let i=0;i<7;i++)dates.push(shiftDay(first,i));}
   else {const first=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1,12);const start=mondayOf(first);for(let i=0;i<42;i++)dates.push(shiftDay(start,i));}
-  const dayNames=['一','二','三','四','五','六','日'];
-  grid.innerHTML=dates.map((d,i)=>{const key=dayKey(d),entries=allAgenda(key),inMonth=d.getMonth()===calendarCursor.getMonth();const snippets=entries.slice(0,currentView==='week'?3:2).map(x=>`<span class="day-event-dot ${x.type==='task'?'task':''}">${esc(x.time==='全天'?'':x.time+' ')}${esc(x.title)}</span>`).join('');const more=entries.length>(currentView==='week'?3:2)?`<span class="day-event-dot more">+${entries.length-(currentView==='week'?3:2)} 項</span>`:'';return `<button class="calendar-day ${key===dayKey(selectedDate)?'selected':''} ${key===dayKey()?'today':''}" data-select-date="${key}" ${currentView==='month'&&!inMonth?'aria-label="其他月份 '+key+'"':''}><span class="day-label"><span>${dayNames[i%7]}</span><span class="day-number">${d.getDate()}</span></span><span class="day-dots">${snippets}${more}</span></button>`}).join('');
+  if(currentView==='week'){grid.classList.add('hourly-calendar');grid.innerHTML=renderHourlyWeek(dates);}
+  else {const dayNames=['一','二','三','四','五','六','日'];grid.innerHTML=dates.map((d,i)=>{const key=dayKey(d),entries=allAgenda(key),inMonth=d.getMonth()===calendarCursor.getMonth();const snippets=entries.slice(0,2).map(x=>`<span class="day-event-dot ${x.type==='task'?'task':''}">${esc(x.time==='全天'?'':x.time+' ')}${esc(x.title)}</span>`).join('');const more=entries.length>2?`<span class="day-event-dot more">+${entries.length-2} 項</span>`:'';return `<button class="calendar-day ${key===dayKey(selectedDate)?'selected':''} ${key===dayKey()?'today':''}" data-select-date="${key}" ${!inMonth?'aria-label="其他月份 '+key+'"':''}><span class="day-label"><span>${dayNames[i%7]}</span><span class="day-number">${d.getDate()}</span></span><span class="day-dots">${snippets}${more}</span></button>`}).join('');}
   $('#selectedDateTitle').textContent=fromKey(dayKey(selectedDate)).toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   const items=allAgenda(dayKey(selectedDate)); $('#selectedDayCount').textContent=`${items.length} 項`; $('#selectedDayItems').innerHTML=items.length?items.map(agendaMarkup).join(''):'<div class="empty-state">這天還沒有安排。</div>';
 }
@@ -494,6 +515,7 @@ function renderLedger(){
   const month=monthInput.value,rows=state.ledgerEntries.filter(item=>item.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),income=rows.filter(row=>row.type==='income').reduce((sum,row)=>sum+row.amount,0),expense=rows.filter(row=>row.type==='expense').reduce((sum,row)=>sum+row.amount,0);
   $('#ledgerIncomeTotal').textContent=formatMoney(income);$('#ledgerExpenseTotal').textContent=formatMoney(expense);$('#ledgerBalance').textContent=formatMoney(income-expense);$('#ledgerMonthLabel').textContent=month;
   renderLedgerCategories(rows);
+  renderLedgerPresets();
   list.innerHTML=rows.length?rows.map(row=>`<article class="ledger-row"><span class="ledger-type ${row.type}">${row.type==='income'?'收入':'支出'}</span><div class="ledger-copy"><b>${esc(row.category)}${row.note?` · ${esc(row.note)}`:''}</b><small>${esc(row.date)}</small></div><strong class="${row.type}">${row.type==='income'?'+':'−'}${formatMoney(row.amount)}</strong><div class="ledger-actions"><button class="mini-action" type="button" data-ledger-edit="${esc(row.id)}">編輯</button><button class="mini-action" type="button" data-ledger-delete="${esc(row.id)}">刪除</button></div></article>`).join(''):'<div class="empty-state">這個月還沒有記帳資料，新增第一筆收入或支出吧。</div>';
 }
 function updateLedgerCategoryOptions(type,selected=''){
@@ -510,6 +532,22 @@ function saveLedgerEntry(event){
   $('#ledgerMonth').value=date.slice(0,7);persist();resetLedgerForm();renderAll();toast(index>=0?'記帳紀錄已更新。':'記帳紀錄已新增。');
 }
 function editLedgerEntry(id){const row=state.ledgerEntries.find(item=>item.id===id);if(!row)return;$('#ledgerEntryId').value=row.id;$('#ledgerType').value=row.type;updateLedgerCategoryOptions(row.type,row.category);$('#ledgerAmount').value=row.amount;$('#ledgerDate').value=row.date;$('#ledgerNote').value=row.note;$('#ledgerSaveButton').textContent='儲存修改';$('#ledgerCancelEdit').hidden=false;$('#ledgerAmount').focus();}
+function renderLedgerPresets(){
+  const presets=state.settings.ledgerPresets||[];
+  $('#ledgerQuickPresets').innerHTML=presets.length?presets.map(item=>`<button class="ledger-preset-chip" type="button" data-ledger-preset="${esc(item.id)}"><strong>${esc(item.title)}</strong>${item.amount?`<small>${formatMoney(item.amount)}</small>`:''}</button>`).join(''):'<p class="hint">尚未設定常用支出，按「管理」新增常去的店家。</p>';
+  $('#ledgerPresetList').innerHTML=presets.length?presets.map(item=>`<div class="ledger-preset-row"><span><strong>${esc(item.title)}</strong><small>${esc(item.category)}${item.amount?` · ${formatMoney(item.amount)}`:' · 金額每次輸入'}</small></span><div><button class="mini-action" type="button" data-ledger-preset-edit="${esc(item.id)}">編輯</button><button class="mini-action" type="button" data-ledger-preset-delete="${esc(item.id)}">刪除</button></div></div>`).join(''):'<p class="hint">還沒有常用支出。</p>';
+}
+function resetLedgerPresetForm(){const form=$('#ledgerPresetForm');form.reset();$('#ledgerPresetId').value='';$('#ledgerPresetCategory').value='餐飲';$('#ledgerPresetSave').textContent='新增常用支出';$('#ledgerPresetCancel').hidden=true;}
+function saveLedgerPreset(event){
+  event.preventDefault();const id=$('#ledgerPresetId').value,title=$('#ledgerPresetTitle').value.trim(),amount=Number($('#ledgerPresetAmount').value)||0,category=$('#ledgerPresetCategory').value||'餐飲',note=$('#ledgerPresetNote').value.trim();
+  if(!title){toast('請輸入常用支出名稱。');return;}
+  if((state.settings.ledgerPresets||[]).some(item=>item.id!==id&&item.title.toLocaleLowerCase()===title.toLocaleLowerCase())){toast('已有相同名稱的常用支出。');return;}
+  const preset={id:id||uid(),title,amount:amount>0?Math.round(amount*100)/100:0,category,note};
+  const index=state.settings.ledgerPresets.findIndex(item=>item.id===id);if(index>=0)state.settings.ledgerPresets[index]=preset;else state.settings.ledgerPresets.push(preset);
+  persist();renderAll();resetLedgerPresetForm();toast(index>=0?'常用支出已更新。':'常用支出已新增。');
+}
+function editLedgerPreset(id){const item=state.settings.ledgerPresets.find(preset=>preset.id===id);if(!item)return;$('#ledgerPresetId').value=item.id;$('#ledgerPresetTitle').value=item.title;$('#ledgerPresetAmount').value=item.amount||'';$('#ledgerPresetCategory').value=item.category;$('#ledgerPresetNote').value=item.note;$('#ledgerPresetSave').textContent='儲存修改';$('#ledgerPresetCancel').hidden=false;$('#ledgerPresetTitle').focus();}
+function applyLedgerPreset(id){const item=state.settings.ledgerPresets.find(preset=>preset.id===id);if(!item)return;$('#ledgerType').value='expense';updateLedgerCategoryOptions('expense',item.category);$('#ledgerAmount').value=item.amount||'';$('#ledgerNote').value=item.note||item.title;$('#ledgerAmount').focus();}
 function createStudyPlan(event){
   event.preventDefault();const title=$('#studyPlanTitle').value.trim(),kind=$('#studyPlanKind').value,courseId=$('#studyPlanCourse').value,dueDate=$('#studyPlanDue').value;
   if(!title||!dueDate){toast('請填寫課業名稱與期限。');return;}
@@ -647,7 +685,12 @@ function initEvents() {
   $('#studyTemplateCancel').onclick=()=>{ $('#studyTemplateForm').reset();$('#studyTemplateId').value='';$('#studyTemplateMinutes').value=30;$('#studyTemplateSave').textContent='新增';$('#studyTemplateCancel').hidden=true;};
   $('#studyTemplateList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-study-template]'),remove=e.target.closest('[data-delete-study-template]');if(edit){const item=state.settings.studyTaskTemplates.find(t=>t.id===edit.dataset.editStudyTemplate);if(!item)return;$('#studyTemplateId').value=item.id;$('#studyTemplateName').value=item.title;$('#studyTemplateMinutes').value=item.estimatedMinutes;$('#studyTemplateSave').textContent='儲存修改';$('#studyTemplateCancel').hidden=false;$('#studyTemplateName').focus();return;}if(remove){state.settings.studyTaskTemplates=state.settings.studyTaskTemplates.filter(t=>t.id!==remove.dataset.deleteStudyTemplate);persist();renderAll();}});
   $('#studyPlanList').addEventListener('click',e=>{const focus=e.target.closest('[data-study-plan-focus]'),remove=e.target.closest('[data-study-plan-delete]');if(focus){startStudyPlanTask(focus.dataset.studyPlanFocus);return;}if(remove){const plan=state.studyPlans.find(item=>item.id===remove.dataset.studyPlanDelete);if(!plan||!confirm(`移除計畫「${plan.title}」？已建立的任務會保留在任務清單。`))return;state.studyPlans=state.studyPlans.filter(item=>item.id!==plan.id);state.tasks.forEach(task=>{if(task.studyPlanId===plan.id)task.studyPlanId='';});persist();renderAll();toast('課業計畫已移除，任務仍保留。');}});
+  $('#ledgerPresetCategory').innerHTML=ledgerExpenseCategories.map(category=>`<option value="${esc(category)}">${esc(category)}</option>`).join('');
   $('#ledgerForm').addEventListener('submit',saveLedgerEntry);$('#ledgerMonth').addEventListener('change',renderLedger);$('#ledgerType').addEventListener('change',e=>updateLedgerCategoryOptions(e.target.value));$('#ledgerCancelEdit').onclick=resetLedgerForm;resetLedgerForm();
+  $('#ledgerPresetForm').addEventListener('submit',saveLedgerPreset);$('#ledgerPresetCancel').onclick=resetLedgerPresetForm;
+  $('#ledgerPresetToggle').onclick=()=>{const manager=$('#ledgerPresetManager');manager.hidden=!manager.hidden;$('#ledgerPresetToggle').setAttribute('aria-expanded',String(!manager.hidden));$('#ledgerPresetToggle').textContent=manager.hidden?'管理':'完成';if(!manager.hidden)$('#ledgerPresetTitle').focus();};
+  $('#ledgerQuickPresets').addEventListener('click',e=>{const button=e.target.closest('[data-ledger-preset]');if(button)applyLedgerPreset(button.dataset.ledgerPreset);});
+  $('#ledgerPresetList').addEventListener('click',e=>{const edit=e.target.closest('[data-ledger-preset-edit]'),remove=e.target.closest('[data-ledger-preset-delete]');if(edit){editLedgerPreset(edit.dataset.ledgerPresetEdit);return;}if(remove){const item=state.settings.ledgerPresets.find(preset=>preset.id===remove.dataset.ledgerPresetDelete);if(!item||!confirm(`刪除常用支出「${item.title}」？`))return;state.settings.ledgerPresets=state.settings.ledgerPresets.filter(preset=>preset.id!==item.id);persist();renderAll();toast('常用支出已刪除。');}});
   $('#ledgerEntriesList').addEventListener('click',e=>{const edit=e.target.closest('[data-ledger-edit]'),remove=e.target.closest('[data-ledger-delete]');if(edit){editLedgerEntry(edit.dataset.ledgerEdit);return;}if(remove){const item=state.ledgerEntries.find(row=>row.id===remove.dataset.ledgerDelete);if(!item||!confirm('刪除此筆記帳紀錄？'))return;state.ledgerEntries=state.ledgerEntries.filter(row=>row.id!==item.id);persist();renderAll();toast('記帳紀錄已刪除。');}});
   $('#timeTimelinePrev').onclick=()=>{timelineDate=dayKey(shiftDay(fromKey(timelineDate),-1));renderTimeTimeline();};
   $('#timeTimelineNext').onclick=()=>{timelineDate=dayKey(shiftDay(fromKey(timelineDate),1));renderTimeTimeline();};
@@ -663,7 +706,7 @@ function initEvents() {
   document.addEventListener('pointerup',finishTimePointer);document.addEventListener('pointercancel',finishTimePointer);
   $('#quickTask').onclick=$('#homeAddTask').onclick=$('#addTodoTaskInline').onclick=$('#tasksAddButton').onclick=$('#calendarAddTask').onclick=()=>openModal('task');
   $('#addStudyTaskInline').onclick=()=>showPage('studyplans');
-  $('#quickFocus').onclick=()=>{showPage('focus');if(!timer.startedAt)toggleTimer();};$('#addEventButton').onclick=$('#addEventInline').onclick=()=>openModal('event');
+  $('#quickFocus').onclick=()=>{showPage('focus');if(!timer.startedAt)toggleTimer();};$('#addWeeklyClassButton').onclick=()=>{openModal('event');$('#itemRepeat').value='weekly';$('#itemTitle').placeholder='例如：微積分課程';};$('#addEventButton').onclick=$('#addEventInline').onclick=()=>openModal('event');
   $('#modalClose').onclick=closeModal;$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});$('#itemForm').addEventListener('submit',saveItem);$('#itemForm').addEventListener('click',e=>{if(e.target.matches('[data-cancel]'))closeModal();});
   $('#calendarPrev').onclick=()=>moveCalendar(-1);$('#calendarNext').onclick=()=>moveCalendar(1);$('#calendarToday').onclick=()=>{calendarCursor=new Date();selectedDate=new Date();renderCalendar();};
   $$('.calendar-switch button').forEach(b=>b.onclick=()=>{currentView=b.dataset.view;state.settings.calendarView=currentView;$$('.calendar-switch button').forEach(x=>x.classList.toggle('selected',x===b));persist();renderCalendar();});

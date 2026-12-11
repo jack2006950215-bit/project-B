@@ -445,3 +445,49 @@
 @media(max-width:760px){.study-task-builder{grid-template-columns:1fr}.study-builder-footer{align-items:flex-start;flex-direction:column}.study-schedule-controls{grid-template-columns:1fr 1fr}.study-schedule-controls .primary-button{grid-column:1/-1}.study-schedule-row{grid-template-columns:80px minmax(0,1fr) auto}.study-schedule-row .mini-action{grid-column:3}.study-schedule-row .primary-button{grid-column:3;grid-row:1}.study-schedule-row .study-schedule-copy{grid-column:2;grid-row:1/3}.study-schedule-time{grid-column:1;grid-row:1/3}.study-schedule-row:not(:has(button)){grid-template-columns:80px minmax(0,1fr)}.study-routine-settings .course-form{align-items:stretch}.study-routine-settings .course-form input[type=number]{max-width:100px}}
 
 .timer-mode-switch{display:flex;gap:6px;margin:12px 0 4px}.timer-mode-switch button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:10px;color:#75858f}.timer-mode-switch button.selected{background:var(--green-pale);border-color:#d6e9e2;color:var(--green);font-weight:700}.focus-large .timer-mode-switch{justify-content:center;margin:14px 0 0}
+
+/* Hourly weekly timetable */
+.calendar-grid.week.hourly-calendar{display:block;overflow:visible}
+.calendar-schedule-hint{margin:-7px 0 14px;line-height:1.6}
+.hourly-week-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.hourly-week-grid{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto auto;min-width:900px}
+.hourly-week-corner,.hourly-week-open-label{display:flex;align-items:center;justify-content:center;color:#809099;font-size:10px;font-weight:700;border-right:1px solid var(--line);background:#fafcfc}
+.hourly-week-heads,.hourly-week-open-columns,.hourly-week-lanes{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr))}
+.hourly-day-head{min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fbfcfc;color:#73848d;font-size:11px}
+.hourly-day-head strong{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;color:#385267}
+.hourly-day-head.selected{background:#eff7f4;color:var(--green)}
+.hourly-day-head.today strong{background:var(--green);color:white}
+.hourly-week-open-label{border-bottom:1px solid var(--line);padding:8px 3px;text-align:center}
+.hourly-open-task-column{min-height:46px;padding:4px;display:grid;align-content:start;gap:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fcfdfd}
+.hourly-no-open-tasks{color:#b1bdc0;text-align:center;font-size:10px;padding:5px}
+.hourly-open-task{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px;align-items:start;padding:5px;border-radius:7px;background:#f5f1fa;font-size:9px;overflow-wrap:anywhere}
+.hourly-open-task .check-button{width:14px;height:14px;font-size:8px}
+.hourly-open-task>span{min-width:0}.hourly-open-task small{display:block;margin-top:3px;color:#8d899e;font-size:8px}
+.hourly-open-task .hourly-entry-title{font-size:9px;text-align:left;line-height:1.3}
+.hourly-week-axis{display:grid;grid-template-rows:repeat(24,48px);color:#87959d;font-size:9px;text-align:center;font-variant-numeric:tabular-nums}
+.hourly-week-axis span{padding-top:2px;border-right:1px solid var(--line)}
+.hourly-week-lanes{align-items:start}
+.hourly-day-lane{position:relative;height:1152px;border-right:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,#e7edef 47px,#e7edef 48px)}
+.hourly-entry{position:absolute;z-index:1;left:3px;right:3px;display:flex;flex-direction:column;gap:2px;overflow:hidden;padding:4px 5px;border-radius:7px;font-size:9px;line-height:1.25}
+.hourly-entry.event{background:color-mix(in srgb,var(--entry-color,#d9a65c) 17%,white);border-left:3px solid var(--entry-color,#d9a65c);color:#68583f}
+.hourly-entry.course{color:#416e62}
+.hourly-entry.task{padding-right:19px;background:#f2eef8;border-left:3px solid #858fbe;color:#5d5982}
+.hourly-entry-time{font-size:8px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hourly-entry-title{padding:0;border:0;background:none;color:inherit;text-align:left;font-weight:700;font-size:9px;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
+.hourly-entry-title:hover{text-decoration:underline}
+.hourly-entry-place{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;opacity:.8}
+.hourly-entry-done{position:absolute;right:3px;bottom:3px;width:16px;height:16px;padding:0;border:1px solid #c8c2df;border-radius:50%;background:#fff;color:#7773a3;font-size:9px}
+.ledger-favorites{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.ledger-favorites-head{display:flex;align-items:center;justify-content:space-between}
+.ledger-favorites-head h3{margin:0;color:#40596b;font-size:13px}
+.ledger-quick-presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.ledger-preset-chip{display:grid;gap:3px;min-width:85px;padding:8px 10px;border:1px solid #dce9e4;border-radius:10px;background:#f5faf8;color:#476c61;text-align:left}
+.ledger-preset-chip:hover{border-color:#9ec5b5;background:#edf7f3}
+.ledger-preset-chip strong{font-size:11px}.ledger-preset-chip small{font-size:9px;color:#80968e}
+.ledger-preset-manager{margin-top:11px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfc}
+.ledger-preset-form{display:grid;gap:9px}
+.ledger-preset-form .form-row{grid-template-columns:1fr 1fr}
+.ledger-preset-list{display:grid;margin-top:8px}
+.ledger-preset-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f1}
+.ledger-preset-row strong,.ledger-preset-row small{display:block}.ledger-preset-row strong{font-size:11px}.ledger-preset-row small{margin-top:3px;color:var(--muted);font-size:9px}
+@media(max-width:760px){.calendar-schedule-hint{margin-top:-5px}.hourly-week-grid{min-width:860px}.ledger-preset-form .form-row{grid-template-columns:1fr 1fr}.ledger-favorites{margin-top:13px}}
