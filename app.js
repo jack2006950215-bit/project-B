@@ -50,7 +50,7 @@ function packWidgetPositions(order,sizes) {
   for(const key of order){const w=sizes[key]?.w||6,h=sizes[key]?.h||200;if(x+w>12){x=0;y=Math.ceil((y+rowHeight+16)/20)*20;rowHeight=0;}positions[key]={x,y};x+=w;rowHeight=Math.max(rowHeight,h);}
   return positions;
 }
-const defaultState = () => ({schemaVersion:9, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],timeEntries:[],studyPlans:[],studyBlocks:[],ledgerEntries:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),widgetContentScale:{clock:100,focus:100,tasks:110},taskWidgetFontSize:14,widgetElementBoxes:{},dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),studyTaskTemplates:defaultStudyTaskTemplates(),timeActivities:defaultTimeActivities(),ledgerPresets:[],calendarView:'week',companionPet:'xiaoshi',companionPosition:null,companionVisible:true,companionMotion:true,onboardingCompleted:false}});
+const defaultState = () => ({schemaVersion:9, events:[],deletedEvents:[],tasks:[],deletedTasks:[],sessions:[],timeEntries:[],studyPlans:[],studyBlocks:[],ledgerEntries:[],courses:[],settings:{dashboardOrder:[...defaultDashboardOrder],hiddenWidgets:[],lockedWidgets:[],widgetStyles:Object.fromEntries(widgetKeys.map(key=>[key,defaultWidgetStyle(key)])),widgetSizes:defaultWidgetSizes(),widgetPositions:packWidgetPositions([...defaultDashboardOrder,'clock','clockAnalog','photo'],defaultWidgetSizes()),widgetContentScale:{clock:100,focus:100,tasks:110},taskWidgetFontSize:14,widgetElementBoxes:{},dashboardSpacers:[],taskTemplates:defaultTaskTemplates(),studyTaskTemplates:defaultStudyTaskTemplates(),timeActivities:defaultTimeActivities(),ledgerPresets:defaultLedgerPresetSeeds(),ledgerPresetSeedsInstalled:true,calendarView:'week',companionPet:'xiaoshi',companionPosition:null,companionVisible:true,companionMotion:true,onboardingCompleted:false}});
 let state = defaultState();
 let currentUser = null;
 let renderedCompanionPet='';
@@ -130,6 +130,11 @@ function normalize(input) {
   result.settings.studyTaskTemplates=savedStudyTemplates.map(t=>({id:String(t.id||uid()),title:String(t.title||'').trim().slice(0,100),estimatedMinutes:Math.max(0,Math.min(600,Math.round(Number(t.estimatedMinutes)||30)))})).filter(t=>t.title);
   const savedLedgerPresets=Array.isArray(s.settings?.ledgerPresets)?s.settings.ledgerPresets:[];
   result.settings.ledgerPresets=savedLedgerPresets.map(item=>({id:String(item.id||uid()),title:String(item.title||'').trim().slice(0,40),category:String(item.category||'餐飲').slice(0,30),items:(Array.isArray(item.items)?item.items:(Number(item.amount)>0?[{title:item.note||'常用品項',amount:item.amount}]:[])).map(product=>({id:String(product.id||uid()),title:String(product.title||'').trim().slice(0,50),amount:Math.max(0,Math.round((Number(product.amount)||0)*100)/100)})).filter(product=>product.title&&product.amount>0)})).filter(item=>item.title);
+  if(oldSettings.ledgerPresetSeedsInstalled!==true){
+    const hasPreset=(seed)=>result.settings.ledgerPresets.some(item=>item.category===seed.category&&item.title.toLocaleLowerCase()===seed.title.toLocaleLowerCase());
+    for(const seed of defaultLedgerPresetSeeds())if(!hasPreset(seed))result.settings.ledgerPresets.push({...seed,items:[]});
+  }
+  result.settings.ledgerPresetSeedsInstalled=true;
   const savedActivities=Array.isArray(s.settings?.timeActivities)?s.settings.timeActivities:defaultTimeActivities();
   result.settings.timeActivities=savedActivities.map((a,i)=>({id:String(a.id||uid()),name:String(a.name||'').trim().slice(0,30),color:/^#[0-9a-f]{6}$/i.test(a.color||'')?a.color:palette[i%palette.length]})).filter(a=>a.name);
   if(!Array.isArray(result.settings.dashboardOrder))result.settings.dashboardOrder=[...defaultDashboardOrder];
@@ -469,6 +474,7 @@ function renderAnalytics() {
 }
 const ledgerExpenseCategories=['餐飲','交通','學用品','娛樂','生活','其他'];
 const ledgerIncomeCategories=['生活費','打工','獎學金','其他'];
+function defaultLedgerPresetSeeds(){return[{id:'starter-bafang-yunji',title:'八方雲集',category:'餐飲',items:[]},{id:'starter-utilities',title:'水電費',category:'生活',items:[]}];}
 let selectedLedgerPresetId='';
 let selectedLedgerItemQuantities=new Map();
 const formatMoney=value=>new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(Number(value)||0);
@@ -579,8 +585,11 @@ function saveLedgerEntry(event){
 }
 function editLedgerEntry(id){const row=state.ledgerEntries.find(item=>item.id===id);if(!row)return;clearLedgerSelection();$('#ledgerEntryId').value=row.id;$('#ledgerType').value=row.type;updateLedgerCategoryOptions(row.type,row.category);$('#ledgerAmount').value=row.amount;$('#ledgerDate').value=row.date;$('#ledgerNote').value=row.note;$('#ledgerSaveButton').textContent='儲存修改';$('#ledgerCancelEdit').hidden=false;$('#ledgerAmount').focus();}
 function renderLedgerPresets(){
-  const presets=state.settings.ledgerPresets||[];
-  $('#ledgerQuickPresets').innerHTML=presets.length?presets.map(item=>`<button class="ledger-preset-chip ${selectedLedgerPresetId===item.id?'selected':''}" type="button" data-ledger-preset="${esc(item.id)}"><strong>${esc(item.title)}</strong><small>${item.items.length} 個品項</small></button>`).join(''):'<p class="hint">尚未設定常用店家，按「管理」新增餐廳和品項。</p>';
+  const presets=state.settings.ledgerPresets||[],type=$('#ledgerType')?.value||'expense',category=$('#ledgerCategory')?.value||'';
+  const selected=presets.find(item=>item.id===selectedLedgerPresetId);
+  if(selected&&(type!=='expense'||selected.category!==category))clearLedgerSelection({clearAutofill:true});
+  const quickPresets=type==='expense'?presets.filter(item=>item.category===category):[];
+  $('#ledgerQuickPresets').innerHTML=quickPresets.length?quickPresets.map(item=>`<button class="ledger-preset-chip ${selectedLedgerPresetId===item.id?'selected':''}" type="button" data-ledger-preset="${esc(item.id)}"><strong>${esc(item.title)}</strong><small>${item.items.length?`${item.items.length} 個品項`:'直接輸入金額'}</small></button>`).join(''):type==='income'?'<p class="hint">收入不需要選店家，直接輸入金額與備註即可。</p>':`<p class="hint">「${esc(category)}」還沒有常用店家，按「管理」新增。</p>`;
   const restaurantSelect=$('#ledgerMenuRestaurant'),prior=restaurantSelect.value;
   restaurantSelect.innerHTML=presets.map(item=>`<option value="${esc(item.id)}">${esc(item.title)}</option>`).join('');
   restaurantSelect.value=presets.some(item=>item.id===prior)?prior:(presets[0]?.id||'');
@@ -594,13 +603,25 @@ function renderLedgerMenuPicker(){
   picker.hidden=false;$('#ledgerSelectedRestaurantTitle').textContent=restaurant.title;
   selectedLedgerItemQuantities=new Map([...selectedLedgerItemQuantities].filter(([id,quantity])=>quantity>0&&restaurant.items.some(item=>item.id===id)));
   const selected=restaurant.items.filter(item=>(selectedLedgerItemQuantities.get(item.id)||0)>0),total=selected.reduce((sum,item)=>sum+item.amount*selectedLedgerItemQuantities.get(item.id),0);
-  $('#ledgerMenuItems').innerHTML=restaurant.items.length?restaurant.items.map(item=>{const quantity=selectedLedgerItemQuantities.get(item.id)||0;return `<div class="ledger-menu-choice"><span>${esc(item.title)}</span><div class="ledger-menu-quantity"><button type="button" data-ledger-qty="${esc(item.id)}" data-delta="-1" aria-label="減少${esc(item.title)}" ${quantity===0?'disabled':''}>−</button><output>${quantity}</output><button type="button" data-ledger-qty="${esc(item.id)}" data-delta="1" aria-label="增加${esc(item.title)}">＋</button></div><strong>${formatMoney(item.amount)}</strong></div>`}).join(''):'<p class="hint">這家店還沒有設定品項和價格。按「管理」新增菜單品項。</p>';
-  $('#ledgerMenuSummary').textContent=selected.length?`已選 ${selected.map(item=>`${item.title}${selectedLedgerItemQuantities.get(item.id)>1?` ×${selectedLedgerItemQuantities.get(item.id)}`:''}`).join('、')}；合計 ${formatMoney(total)}`:'選擇品項數量，金額會依每份價格自動加總。';
+  $('#ledgerMenuSearchWrap').hidden=!restaurant.items.length;renderLedgerMenuItems(restaurant);
+  $('#ledgerMenuSummary').textContent=selected.length?`已選 ${selected.map(item=>`${item.title}${selectedLedgerItemQuantities.get(item.id)>1?` ×${selectedLedgerItemQuantities.get(item.id)}`:''}`).join('、')}；合計 ${formatMoney(total)}`:restaurant.items.length?'點品項卡即可加入；再按一次可增加數量。金額會自動加總。':'這筆支出可直接在上方輸入總金額；要記水費、電費等明細時，按「管理」新增品項。';
   $('#ledgerType').value='expense';updateLedgerCategoryOptions('expense',restaurant.category);$('#ledgerAmount').value=total||'';$('#ledgerNote').value=selected.length?`${restaurant.title}：${selected.map(item=>`${item.title}${selectedLedgerItemQuantities.get(item.id)>1?` ×${selectedLedgerItemQuantities.get(item.id)}`:''}`).join('、')}`:restaurant.title;
 }
-function clearLedgerSelection(){selectedLedgerPresetId='';selectedLedgerItemQuantities.clear();$('#ledgerMenuPicker').hidden=true;$$('.ledger-preset-chip').forEach(button=>button.classList.remove('selected'));}
-function selectLedgerPreset(id){const item=state.settings.ledgerPresets.find(preset=>preset.id===id);if(!item)return;if($('#ledgerEntryId').value)resetLedgerForm();selectedLedgerPresetId=item.id;selectedLedgerItemQuantities.clear();$('#ledgerType').value='expense';renderLedgerPresets();}
-function resetLedgerPresetForm(){const form=$('#ledgerPresetForm');form.reset();$('#ledgerPresetId').value='';$('#ledgerPresetCategory').value='餐飲';$('#ledgerPresetSave').textContent='新增店家';$('#ledgerPresetCancel').hidden=true;}
+function renderLedgerMenuItems(restaurant){
+  const query=($('#ledgerMenuSearch')?.value||'').trim().toLocaleLowerCase(),items=restaurant.items.filter(item=>!query||item.title.toLocaleLowerCase().includes(query));
+  $('#ledgerMenuItems').innerHTML=items.length?items.map(item=>{const quantity=selectedLedgerItemQuantities.get(item.id)||0;return `<div class="ledger-menu-choice ${quantity?'selected':''}"><button type="button" class="ledger-menu-add" data-ledger-qty="${esc(item.id)}" data-delta="1" aria-label="${quantity?'再加入':'加入'}${esc(item.title)}，${formatMoney(item.amount)}"><span><strong>${esc(item.title)}</strong><small>${formatMoney(item.amount)}</small></span><b>${quantity?`已選 ${quantity} 份`:'＋ 加入'}</b></button>${quantity?`<button type="button" class="ledger-menu-remove" data-ledger-qty="${esc(item.id)}" data-delta="-1" aria-label="減少${esc(item.title)}數量">−</button>`:''}</div>`}).join(''):restaurant.items.length?'<p class="hint">沒有符合的品項。可清除搜尋，或到「管理」新增品項。</p>':'<p class="hint">可直接在上方輸入總金額；如果想分開記水費、電費等項目，按上方「管理」新增品項和金額。</p>';
+}
+function clearLedgerSelection({clearAutofill=false}={}){
+  const restaurant=state.settings.ledgerPresets.find(item=>item.id===selectedLedgerPresetId);
+  if(clearAutofill&&restaurant){
+    const selected=restaurant.items.filter(item=>(selectedLedgerItemQuantities.get(item.id)||0)>0),total=selected.reduce((sum,item)=>sum+item.amount*selectedLedgerItemQuantities.get(item.id),0),note=$('#ledgerNote').value;
+    if(note===restaurant.title||note.startsWith(`${restaurant.title}：`))$('#ledgerNote').value='';
+    if(selected.length&&Number($('#ledgerAmount').value)===total)$('#ledgerAmount').value='';
+  }
+  selectedLedgerPresetId='';selectedLedgerItemQuantities.clear();$('#ledgerMenuSearch').value='';$('#ledgerMenuPicker').hidden=true;$$('.ledger-preset-chip').forEach(button=>button.classList.remove('selected'));
+}
+function selectLedgerPreset(id){const item=state.settings.ledgerPresets.find(preset=>preset.id===id);if(!item)return;if($('#ledgerEntryId').value){resetLedgerForm();updateLedgerCategoryOptions('expense',item.category);}selectedLedgerPresetId=item.id;selectedLedgerItemQuantities.clear();$('#ledgerMenuSearch').value='';$('#ledgerType').value='expense';renderLedgerPresets();if(!item.items.length)$('#ledgerAmount').focus();}
+function resetLedgerPresetForm(){const form=$('#ledgerPresetForm');form.reset();$('#ledgerPresetId').value='';const category=$('#ledgerCategory').value;$('#ledgerPresetCategory').value=$('#ledgerType').value==='expense'&&ledgerExpenseCategories.includes(category)?category:'餐飲';$('#ledgerPresetSave').textContent='新增店家';$('#ledgerPresetCancel').hidden=true;}
 function saveLedgerPreset(event){
   event.preventDefault();const id=$('#ledgerPresetId').value,title=$('#ledgerPresetTitle').value.trim(),category=$('#ledgerPresetCategory').value||'餐飲';
   if(!title){toast('請輸入店家名稱。');return;}
@@ -810,13 +831,14 @@ function initEvents() {
   $('#studyTemplateList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-study-template]'),remove=e.target.closest('[data-delete-study-template]');if(edit){const item=state.settings.studyTaskTemplates.find(t=>t.id===edit.dataset.editStudyTemplate);if(!item)return;$('#studyTemplateId').value=item.id;$('#studyTemplateName').value=item.title;$('#studyTemplateMinutes').value=item.estimatedMinutes;$('#studyTemplateSave').textContent='儲存修改';$('#studyTemplateCancel').hidden=false;$('#studyTemplateName').focus();return;}if(remove){state.settings.studyTaskTemplates=state.settings.studyTaskTemplates.filter(t=>t.id!==remove.dataset.deleteStudyTemplate);persist();renderAll();}});
   $('#studyPlanList').addEventListener('click',e=>{const focus=e.target.closest('[data-study-plan-focus]'),remove=e.target.closest('[data-study-plan-delete]');if(focus){startStudyPlanTask(focus.dataset.studyPlanFocus);return;}if(remove){const plan=state.studyPlans.find(item=>item.id===remove.dataset.studyPlanDelete);if(!plan||!confirm(`移除計畫「${plan.title}」？已建立的任務會保留在任務清單。`))return;state.studyPlans=state.studyPlans.filter(item=>item.id!==plan.id);state.tasks.forEach(task=>{if(task.studyPlanId===plan.id)task.studyPlanId='';});persist();renderAll();toast('課業計畫已移除，任務仍保留。');}});
   $('#ledgerPresetCategory').innerHTML=ledgerExpenseCategories.map(category=>`<option value="${esc(category)}">${esc(category)}</option>`).join('');
-  $('#ledgerForm').addEventListener('submit',saveLedgerEntry);$('#ledgerMonth').addEventListener('change',renderLedger);$('#ledgerType').addEventListener('change',e=>updateLedgerCategoryOptions(e.target.value));$('#ledgerCancelEdit').onclick=resetLedgerForm;resetLedgerForm();
+  $('#ledgerForm').addEventListener('submit',saveLedgerEntry);$('#ledgerMonth').addEventListener('change',renderLedger);$('#ledgerType').addEventListener('change',e=>{updateLedgerCategoryOptions(e.target.value);renderLedgerPresets();});$('#ledgerCategory').addEventListener('change',renderLedgerPresets);$('#ledgerCancelEdit').onclick=resetLedgerForm;resetLedgerForm();
   $('#ledgerPresetForm').addEventListener('submit',saveLedgerPreset);$('#ledgerPresetCancel').onclick=resetLedgerPresetForm;
   $('#ledgerMenuItemForm').addEventListener('submit',saveLedgerMenuItem);$('#ledgerMenuItemCancel').onclick=()=>{$('#ledgerMenuItemForm').hidden=true;resetLedgerMenuItemForm();};
   $('#ledgerPresetToggle').onclick=()=>{const manager=$('#ledgerPresetManager');manager.hidden=!manager.hidden;$('#ledgerPresetToggle').setAttribute('aria-expanded',String(!manager.hidden));$('#ledgerPresetToggle').textContent=manager.hidden?'管理':'完成';if(!manager.hidden)$('#ledgerPresetTitle').focus();};
   $('#ledgerQuickPresets').addEventListener('click',e=>{const button=e.target.closest('[data-ledger-preset]');if(button)selectLedgerPreset(button.dataset.ledgerPreset);});
   $('#ledgerClearRestaurant').onclick=()=>{clearLedgerSelection();$('#ledgerAmount').value='';$('#ledgerNote').value='';};
   $('#ledgerMenuItems').addEventListener('click',e=>{const button=e.target.closest('[data-ledger-qty]');if(!button)return;const id=button.dataset.ledgerQty,current=selectedLedgerItemQuantities.get(id)||0,next=Math.max(0,Math.min(99,current+Number(button.dataset.delta)));if(next)selectedLedgerItemQuantities.set(id,next);else selectedLedgerItemQuantities.delete(id);renderLedgerMenuPicker();});
+  $('#ledgerMenuSearch').addEventListener('input',()=>{const restaurant=state.settings.ledgerPresets.find(item=>item.id===selectedLedgerPresetId);if(restaurant)renderLedgerMenuItems(restaurant);});
   $('#ledgerPresetList').addEventListener('click',e=>{
     const edit=e.target.closest('[data-ledger-preset-edit]'),remove=e.target.closest('[data-ledger-preset-delete]'),addItem=e.target.closest('[data-ledger-item-add]'),editItem=e.target.closest('[data-ledger-item-edit]'),deleteItem=e.target.closest('[data-ledger-item-delete]');
     if(addItem){editLedgerMenuItem(addItem.dataset.ledgerItemAdd);return;}
