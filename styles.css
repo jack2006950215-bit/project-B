@@ -125,6 +125,27 @@
 .task-tree-leaves .task-row{padding:9px 0}
 .task-tree-leaves .task-name{font-size:12px}
 @container tasks-widget (max-width:470px){.today-task-columns{grid-template-columns:minmax(0,1fr)}}
+.dashboard-appearance-panel{margin-bottom:12px;padding:15px;border:1px solid #dce8e1;border-radius:15px;background:#fff;transition:border-color .2s ease,box-shadow .2s ease}
+.dashboard-appearance-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.dashboard-appearance-heading .eyebrow{margin-bottom:5px}
+.dashboard-appearance-heading h2{margin:0 0 5px;color:#36515c;font-size:15px}
+.dashboard-appearance-heading p{margin:0;color:#839198;font-size:11px;line-height:1.6}
+.dashboard-appearance-heading>label{display:grid;gap:6px;width:min(290px,42%);color:#587268;font-size:11px;font-weight:700}
+.dashboard-appearance-heading select{width:100%;padding:10px 12px;border-color:#cbded4;background:#f7faf8;font-size:12px}
+.dashboard-appearance-hint{margin:11px 0 0;color:#87959a;font-size:11px}
+.dashboard-appearance-guide{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:11px;margin-top:13px;padding:12px;border:1px solid #ead7a5;border-radius:12px;background:#fff9e9;color:#725d2d}
+.appearance-guide-number{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#dca944;color:#fff;font-size:13px;font-weight:800}
+.dashboard-appearance-guide strong{font-size:12px}
+.dashboard-appearance-guide p{margin:3px 0 0;font-size:11px;line-height:1.6}
+.dashboard-appearance-guide button{border:1px solid #e4d5ae;border-radius:9px;background:#fff;color:#826a35;padding:7px 10px;font-size:10px;white-space:nowrap}
+.dashboard-appearance-panel.is-guided{border-color:#dda93f;box-shadow:0 0 0 5px rgba(221,169,63,.16),0 12px 35px rgba(66,79,51,.1)}
+.dashboard-appearance-panel.is-guided #editorAppearanceWidgetSelect{border:2px solid #dda93f;box-shadow:0 0 0 4px rgba(221,169,63,.18);animation:appearance-select-pulse 1.5s ease-in-out infinite}
+@keyframes appearance-select-pulse{50%{box-shadow:0 0 0 7px rgba(221,169,63,.12)}}
+.editor-appearance-controls{grid-template-columns:repeat(4,minmax(110px,1fr));margin-top:12px}
+.editor-appearance-controls .appearance-save-hint{grid-column:1/-1;margin:0;color:#809087;font-size:10px;align-self:center}
+.widget-content-settings{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0 24px}
+.widget-content-settings .widget-content-scale-control{font-size:10px}
+@media(max-width:760px){.dashboard-appearance-heading{align-items:stretch;flex-direction:column;gap:12px}.dashboard-appearance-heading>label{width:100%}.dashboard-appearance-guide{grid-template-columns:28px minmax(0,1fr)}.dashboard-appearance-guide button{grid-column:2;justify-self:start}.editor-appearance-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.widget-content-settings{margin-left:0}}
 .library-icon.photo{background:#f5eee4;color:#a98653}.library-icon.analog{background:#e9f0ed;color:#4d7468}
 .analog-clock-widget{text-align:center}.analog-clock-widget .card-head{text-align:left}
 .analog-clock-face{position:relative;width:min(100%,220px);aspect-ratio:1;margin:5px auto 0;border:1px solid #dce8e2;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff 0,#f8fbf9 62%,#e9f1ed 100%);box-shadow:inset 0 0 0 5px #ffffffb8,0 8px 20px #35564813}
