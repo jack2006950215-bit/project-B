@@ -512,3 +512,33 @@
 .ledger-menu-item-form{display:grid;gap:10px;margin-top:12px;padding:12px;border-top:1px solid var(--line);background:#f8fbfa}
 .ledger-menu-item-form[hidden]{display:none}
 @media(max-width:760px){.ledger-menu-choice{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:7px}.ledger-menu-quantity{gap:5px}.ledger-menu-quantity button{width:23px;height:23px}.ledger-restaurant-settings .ledger-preset-row{align-items:flex-start;flex-direction:column}.ledger-restaurant-settings .ledger-preset-row>div{justify-content:flex-start}.ledger-menu-item-row{align-items:flex-start}.ledger-menu-item-row>div{display:flex;flex-shrink:0}}
+
+.tutorial-top-link{display:flex;align-items:center;gap:8px;height:36px;margin-right:7px;padding:0 12px;border:1px solid #dce8e1;border-radius:10px;background:#f7faf7;color:var(--green);font-size:12px;font-weight:700;white-space:nowrap}
+.tutorial-top-link>span:first-child{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#e5f0e8;font-size:13px}
+.tutorial-top-label{display:inline}
+.tutorial-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(28,43,49,.48);backdrop-filter:blur(4px)}
+#tutorialBackdrop[hidden]{display:none}
+.tutorial-dialog{position:relative;width:min(560px,100%);padding:30px 34px 25px;border:1px solid #e0eae5;border-radius:24px;background:#fffefa;box-shadow:0 28px 90px rgba(24,47,47,.24);color:var(--ink)}
+.tutorial-close{position:absolute;top:17px;right:18px;width:34px;height:34px;border:0;border-radius:10px;background:#f3f6f3;color:#73847e;font-size:22px;line-height:1}
+.tutorial-kicker{display:flex;align-items:center;justify-content:space-between;gap:40px;padding-right:40px;color:#71877d;font-size:11px;font-weight:700}
+.tutorial-kicker span:last-child{color:#98a49e;font-weight:500}
+.tutorial-progress{height:5px;margin-top:17px;border-radius:10px;background:#edf2ef;overflow:hidden}
+.tutorial-progress span{display:block;width:16.666%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#70aa90,#a8cbaa);transition:width .2s ease}
+.tutorial-content{min-height:245px;padding:34px 0 22px}
+.tutorial-content .eyebrow{margin-bottom:10px}
+.tutorial-content h2{max-width:450px;margin:0 0 14px;color:#2d4b55;font-size:25px;line-height:1.35;letter-spacing:-.025em}
+.tutorial-body{max-width:470px;margin:0;color:#647781;font-size:14px;line-height:1.9}
+.tutorial-tip{margin:18px 0 0;padding:11px 13px;border-radius:12px;background:#f0f6f1;color:#547261;font-size:12px;line-height:1.7}
+.tutorial-step-dots{display:flex;justify-content:center;gap:8px;padding:0 0 22px}
+.tutorial-dot{width:7px;height:7px;padding:0;border:0;border-radius:10px;background:#dce5df;transition:width .2s ease,background .2s ease}
+.tutorial-dot.active{width:22px;background:#6eaa8e}
+.tutorial-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #edf0ed;padding-top:17px}
+.tutorial-actions .button-row{justify-content:flex-end}
+.tutorial-actions button:disabled{cursor:default;opacity:.45}
+.tutorial-skip{border:0;background:none;color:#8a9891;font-size:12px;padding:9px 4px}
+.tutorial-skip:hover{color:var(--green)}
+@media(max-width:760px){.tutorial-top-link{display:grid;place-items:center;width:34px;padding:0}.tutorial-top-label{display:none}.tutorial-dialog{padding:26px 22px 20px;border-radius:20px}.tutorial-content{min-height:250px;padding:29px 0 18px}.tutorial-content h2{font-size:22px}.tutorial-body{font-size:13px}.tutorial-actions{align-items:flex-start}.tutorial-actions .button-row{gap:6px}.tutorial-actions .button-row button{padding:9px 11px;font-size:11px}}
+@media(max-width:390px){.tutorial-dialog{padding:24px 17px 17px}.tutorial-kicker{gap:16px;font-size:10px}.tutorial-content{min-height:270px}.tutorial-actions{gap:4px}.tutorial-skip{font-size:11px}.tutorial-actions .button-row button{padding:8px 9px}}
+.today-task-columns{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.today-task-column.study{background:#f7f6fc;border-color:#e8e4f2}
+@container tasks-widget (max-width:470px){.today-task-columns{grid-template-columns:minmax(0,1fr)}}

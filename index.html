@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課業期限拆成讀書步驟，安排專注時間，回顧學習與生活收支。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=restaurant-menu-ledger-20261211-1">
+  <link rel="stylesheet" href="./styles.css?v=onboarding-study-widget-20261212-1">
 </head>
 <body>
 <div class="app-shell">
@@ -34,6 +34,7 @@
     <header class="topbar">
       <div class="mobile-brand"><span class="brand-mark">拾</span><b>拾光 StudyFlow</b></div>
       <div class="topbar-spacer"></div>
+      <button class="tutorial-top-link" id="openTutorial" type="button" aria-label="查看使用教學" title="查看使用教學"><span aria-hidden="true">?</span><span class="tutorial-top-label">使用教學</span></button>
       <button class="settings-top-link" data-page="settings" aria-label="設定與資料">⚙</button>
       <div id="authControls" class="auth-controls">
         <span id="syncStatus" class="sync-status" role="status"></span>
@@ -102,6 +103,24 @@
   <nav class="mobile-nav" aria-label="手機導覽"><button class="mobile-nav-item active" data-page="home"><span>⌂</span>總覽</button><button class="mobile-nav-item" data-page="calendar"><span>▦</span>行事曆</button><button class="mobile-nav-item" data-page="tasks"><span>☑</span>任務</button><button class="mobile-nav-item" data-page="studyplans"><span>✦</span>讀書</button><button class="mobile-nav-item" data-page="focus"><span>◷</span>專注</button><button class="mobile-nav-item" data-page="budget"><span>＄</span>記帳</button><button class="mobile-nav-item" data-page="analysis"><span>▥</span>分析</button><button class="mobile-nav-item" data-page="settings"><span>⚙</span>設定</button></nav>
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
+<div id="tutorialBackdrop" class="tutorial-backdrop" hidden>
+  <section class="tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="tutorialStepTitle" aria-describedby="tutorialStepBody">
+    <button id="tutorialClose" class="tutorial-close" type="button" aria-label="關閉教學">×</button>
+    <div class="tutorial-kicker"><span>拾光 StudyFlow</span><span id="tutorialStepCount">第 1 步，共 6 步</span></div>
+    <div class="tutorial-progress" aria-hidden="true"><span id="tutorialProgress"></span></div>
+    <div class="tutorial-content" aria-live="polite">
+      <p id="tutorialStepEyebrow" class="eyebrow green">先從讀書開始</p>
+      <h2 id="tutorialStepTitle">把課業變成看得見的下一步</h2>
+      <p id="tutorialStepBody" class="tutorial-body"></p>
+      <p id="tutorialStepTip" class="tutorial-tip"></p>
+    </div>
+    <div id="tutorialStepDots" class="tutorial-step-dots" aria-label="教學進度"></div>
+    <div class="tutorial-actions">
+      <button id="tutorialSkip" class="tutorial-skip" type="button">略過教學</button>
+      <div class="button-row"><button id="tutorialPrevious" class="outline-button" type="button" disabled>上一步</button><button id="tutorialNext" class="primary-button" type="button">下一步</button></div>
+    </div>
+  </section>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <aside id="studyBuddy" class="study-buddy" aria-label="拾光小夥伴">
   <div id="buddyBubble" class="buddy-bubble" role="status" aria-live="polite" hidden></div>
@@ -127,8 +146,8 @@
 </svg>
 </template>
 
-<script type="module" src="./app.js?v=restaurant-menu-ledger-20261211-1"></script>
-<script type="module" src="./auth.js?v=dashboard-task-scaling-20261129-1"></script>
+<script type="module" src="./app.js?v=onboarding-study-widget-20261212-1"></script>
+<script type="module" src="./auth.js?v=onboarding-study-widget-20261212-1"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js?v=study-schedule-20261205-1"></script>
 <script type="module" src="./youtube.js?v=widgets-save-20261128-2"></script>
