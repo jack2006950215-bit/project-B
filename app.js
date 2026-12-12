@@ -74,15 +74,15 @@ let dashboardDraft = null;
 let photoObjectUrl=null,photoLoadVersion=0;
 let mediaDatabasePromise=null;
 let widgetBackgroundUrls=new Map(),widgetBackgroundDraftUrls=new Map(),widgetBackgroundDraftBlobs=new Map(),widgetBackgroundPending=new Map(),widgetBackgroundVersion=new Map(),widgetBackgroundOwner='';
-let appInitialized=false,authStateReady=Boolean(window.studyFlowAuthReadyState),tutorialIndex=0,tutorialReturnFocus=null,selectedAppearanceWidgetKey='tasks';
+let appInitialized=false,authStateReady=Boolean(window.studyFlowAuthReadyState),tutorialIndex=0,tutorialReturnFocus=null,tutorialStartedDashboardEdit=false,selectedAppearanceWidgetKey='tasks';
 const tutorialSteps=[
-  {eyebrow:'先從讀書開始',title:'把課業變成看得見的下一步',body:'StudyFlow 的核心是把課業拆小、排進時間，再用專注紀錄和分析回顧進度。以下用幾步帶你認識主要功能。',tip:'讀書任務會和一般待辦分開整理。'},
-  {eyebrow:'第一步',title:'建立科目與讀書任務',body:'到「讀書任務」新增本學期科目，再選章節和常用讀書小任務，例如讀簡報、整理筆記或寫習題。每項任務都能獨立完成與計時。',tip:'也可以替報告或考試建立期限計畫。'},
-  {eyebrow:'第二步',title:'在今日總覽找到今天要做的事',body:'首頁的「今日任務」會分開顯示普通任務和讀書任務。你可以勾選完成、展開小步驟，或直接管理讀書任務。',tip:'首頁版面可以自行調整；讀書任務欄位預設較大。'},
-  {eyebrow:'第三步',title:'把讀書時間排進行程空檔',body:'在「讀書任務」勾選今天要做的項目，設定專注與休息時間，StudyFlow 會避開已有行程安排時段。AI 小幫手也能提供建議，確認後才會套用。',tip:'到點提醒需允許瀏覽器通知，並保持網頁開啟。'},
-  {eyebrow:'第四步',title:'開始專注，讓投入時間留下紀錄',body:'從首頁或「專注紀錄」選擇任務，再用倒數或正向計時。完成後會記錄時間，連結的讀書任務也能累積實際投入。',tip:'忘了開計時器時，可以手動補記。'},
-  {eyebrow:'第五步',title:'回顧進度，調整自己的節奏',body:'「學習分析」會整理每日投入、類別分布和完成任務數；每日時間軸則能記下讀書與生活活動。用這些紀錄看看哪種安排最適合你。',tip:'資料可用 Google 帳戶同步，也能從設定匯出備份。'},
-  {eyebrow:'最後一步',title:'在調整版面裡修改外觀與背景',body:'完成導覽後會直接開啟「調整版面」。看到「外觀與背景」區塊時，點選上方的卡片選單，再挑一張首頁卡片；接著就能改樣式、顏色或背景照片。',tip:'選好背景後，記得按畫面上方的「儲存版面」套用。'}
+  {eyebrow:'先從讀書開始',title:'把課業變成看得見的下一步',body:'每按一次「下一步」，畫面都會切換到對應功能，並標出要看的區域。先從首頁的今日任務開始認識 StudyFlow。',tip:'左下角可隨時略過；也能用「上一步」回看。',page:'home',targets:['#dashboardGrid .tasks-widget','#page-home .page-heading']},
+  {eyebrow:'第一步｜讀書任務',title:'先建立科目，再拆出讀書步驟',body:'現在在「讀書任務」頁。先在上方新增科目，再到下方選科目、章節和常用小任務，建立後每個步驟都能分開追蹤。',tip:'報告或考試的長期準備也能在頁面下方建立。',page:'studyplans',targets:['#page-studyplans .study-subjects-card','#page-studyplans .study-builder-card']},
+  {eyebrow:'第二步｜今日總覽',title:'在首頁查看今天要完成的任務',body:'這張卡片把一般待辦和讀書任務分開顯示。點任務前的勾選可完成它，也可以展開清單或按「管理讀書任務」。',tip:'讀書任務區預設較大，方便快速找到今天要讀的內容。',page:'home',targets:['#dashboardGrid .tasks-widget','#page-home .page-heading']},
+  {eyebrow:'第三步｜安排時間',title:'把讀書任務排進今天的空檔',body:'在「今日讀書安排」勾選要做的任務，調整每段讀書和休息時間，再按「排入今日空檔」。系統會避開行事曆已有的行程。',tip:'到點提醒需要允許瀏覽器通知，並保持網頁開啟。',page:'studyplans',targets:['#page-studyplans .study-scheduler-card']},
+  {eyebrow:'第四步｜開始專注',title:'選擇任務，開始一段專注時間',body:'在這裡選擇要專注的任務，設定倒數或正向計時，再按「開始專注」。完成後會留下紀錄，也會累積到連結的讀書任務。',tip:'忘了開計時器時，可以按頁面上方的「手動補記」。',page:'focus',targets:['#page-focus .focus-large']},
+  {eyebrow:'第五步｜回顧進度',title:'看看時間花在哪裡，調整讀書節奏',body:'學習分析會整理選定期間的投入時間、完成任務和專注次數，並顯示每日趨勢與類別分布。',tip:'可以在右上角切換最近 7 天或 30 天。',page:'analysis',targets:['#page-analysis .analysis-grid','#page-analysis .metric-grid']},
+  {eyebrow:'最後一步｜個人化首頁',title:'在調整版面裡修改卡片外觀',body:'已開啟首頁版面編輯。點選這個卡片選單，挑一張首頁卡片，下方就能調整樣式、顏色和背景照片。',tip:'教學完成後會留在編輯器；設定完成記得按上方「儲存版面」。',page:'home',dashboardEditor:true,targets:['#editorAppearanceWidgetSelect','#dashboardAppearancePanel']}
 ];
 const storageKey = who => `studyFlow:v2:${who || 'guest'}`;
 
@@ -176,7 +176,6 @@ function syncDashboardEditControls() { $('#dashboardEditor').hidden=!dashboardEd
 function beginDashboardEdit() { if(dashboardEditing)return;dashboardDraft=cloneDashboardLayout();dashboardEditing=true;textBoxEditing=false;activeTextBox=null;syncDashboardEditControls(); }
 async function saveDashboardEdit() {
   if(!dashboardEditing)return;
-  dismissDashboardAppearanceGuide();
   const button=$('#saveDashboardEdit'),styles=dashboardDraft.widgetStyles||{},removed=widgetKeys.filter(key=>state.settings.widgetStyles?.[key]?.backgroundPhoto&&!styles[key]?.backgroundPhoto);
   button.disabled=true;
   try{
@@ -189,7 +188,7 @@ async function saveDashboardEdit() {
   const savedLocally=persist();dashboardDraft=null;dashboardEditing=false;textBoxEditing=false;activeTextBox=null;button.disabled=false;renderAll();let cloudResult=null;try{cloudResult=await window.studyFlow?.flushCloudSave?.();}catch(error){console.warn('Dashboard cloud save failed',error);cloudResult={attempted:true,ok:false};}
   if(cloudResult?.attempted&&!cloudResult.ok)toast(savedLocally?'版面已保存在此裝置，但 Firebase 同步失敗。':'本機和 Firebase 儲存都失敗，請匯出備份後再試。');else if(!savedLocally)toast(cloudResult?.ok?'版面已同步到 Firebase；本機空間不足，請匯出備份。':'儲存失敗：本機空間不足，請先匯出或清理資料。');else toast('首頁版面已儲存。');
 }
-function cancelDashboardEdit() { if(!dashboardEditing)return;dismissDashboardAppearanceGuide();widgetBackgroundDraftUrls.forEach(url=>URL.revokeObjectURL(url));widgetBackgroundDraftUrls.clear();widgetBackgroundDraftBlobs.clear();dashboardDraft=null;dashboardEditing=false;textBoxEditing=false;activeTextBox=null;renderAll(); }
+function cancelDashboardEdit() { if(!dashboardEditing)return;widgetBackgroundDraftUrls.forEach(url=>URL.revokeObjectURL(url));widgetBackgroundDraftUrls.clear();widgetBackgroundDraftBlobs.clear();dashboardDraft=null;dashboardEditing=false;textBoxEditing=false;activeTextBox=null;renderAll(); }
 function renderHeader() {
   const now=new Date(); $('#todayLabel').textContent=`${now.toLocaleDateString('zh-TW',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}`;
   $('#weekDoneCount').innerHTML=`${weekCompleted()} <small>項</small>`;
@@ -668,32 +667,34 @@ function renderTutorialStep(){
   $('#tutorialStepTip').textContent=step.tip;
   $('#tutorialProgress').style.width=`${(tutorialIndex+1)/tutorialSteps.length*100}%`;
   $('#tutorialPrevious').disabled=tutorialIndex===0;
-  $('#tutorialNext').textContent=last?'前往版面編輯':'下一步';
+  $('#tutorialNext').textContent=last?'完成並開始調整':'下一步';
   $('#tutorialStepDots').innerHTML=tutorialSteps.map((item,index)=>`<button type="button" class="tutorial-dot ${index===tutorialIndex?'active':''}" data-tutorial-step="${index}" aria-label="第 ${index+1} 步：${item.title}" aria-current="${index===tutorialIndex?'step':'false'}"></button>`).join('');
+  showTutorialTarget(step);
+}
+function clearTutorialHighlights(){ $$('.tutorial-highlight').forEach(element=>element.classList.remove('tutorial-highlight')); }
+function showTutorialTarget(step){
+  clearTutorialHighlights();
+  if(tutorialStartedDashboardEdit&&!step.dashboardEditor){tutorialStartedDashboardEdit=false;cancelDashboardEdit();}
+  if(step.dashboardEditor&&!dashboardEditing){beginDashboardEdit();tutorialStartedDashboardEdit=true;}
+  showPage(step.page||'home');
+  if(step.dashboardEditor){renderDashboard();renderSettings();}
+  const targets=(step.targets||[]).map(selector=>$(selector)).filter(element=>element&&!element.hidden&&element.getClientRects().length&&element.closest('.page.active, #dashboardEditor, #page-home'));
+  const first=targets[0];
+  if(first)first.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+  requestAnimationFrame(()=>targets.forEach(element=>element.classList.add('tutorial-highlight')));
 }
 function openTutorial(){
   tutorialIndex=0;tutorialReturnFocus=document.activeElement;
   renderTutorialStep();$('#tutorialBackdrop').hidden=false;$('#tutorialNext').focus();
 }
 function closeTutorial({completed=true}={}){
+  clearTutorialHighlights();tutorialStartedDashboardEdit=false;
   $('#tutorialBackdrop').hidden=true;
   if(completed&&!state.settings.onboardingCompleted){state.settings.onboardingCompleted=true;persist();}
   const target=tutorialReturnFocus instanceof HTMLElement&&tutorialReturnFocus.isConnected?tutorialReturnFocus:$('#openTutorial');
   target?.focus();
 }
-function showDashboardAppearanceGuide(){
-  beginDashboardEdit();showPage('home');renderDashboard();renderSettings();
-  const panel=$('#dashboardAppearancePanel'),guide=$('#dashboardAppearanceGuide');
-  if(!panel||!guide)return;
-  panel.classList.add('is-guided');guide.hidden=false;
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
-  $('#editorAppearanceWidgetSelect').focus();
-}
-function dismissDashboardAppearanceGuide(){
-  $('#dashboardAppearanceGuide').hidden=true;
-  $('#dashboardAppearancePanel').classList.remove('is-guided');
-}
-function finishTutorial(){closeTutorial();showDashboardAppearanceGuide();}
+function finishTutorial(){closeTutorial();}
 function maybeShowFirstRunTutorial(){
   if(!appInitialized||!authStateReady||!currentUser||state.settings.onboardingCompleted||!$('#tutorialBackdrop')?.hidden)return;
   window.setTimeout(()=>{if(appInitialized&&authStateReady&&currentUser&&!state.settings.onboardingCompleted&&$('#tutorialBackdrop').hidden)openTutorial();},350);
@@ -866,8 +867,7 @@ function initEvents() {
   $('#textBoxFontSize').addEventListener('input',e=>updateActiveTextBoxFontSize(e.target.value));
   $('#widgetSettings').addEventListener('input',e=>{const width=e.target.dataset.widgetWidth,height=e.target.dataset.widgetHeight,key=width||height;if(!key)return;beginDashboardEdit();const size={...activeDashboardLayout().widgetSizes[key]};if(width)size.w=Number(e.target.value);if(height)size.h=Number(e.target.value);const updated=updateWidgetSize(key,size);const output=e.target.parentElement.querySelector('output');if(output)output.textContent=width?`${updated.w}/12`:`${updated.h}px`;syncDashboardEditControls();});
   $('#widgetSettings').addEventListener('change',e=>{const key=e.target.dataset.widgetVisible;if(key){beginDashboardEdit();const layout=activeDashboardLayout();layout.hiddenWidgets=e.target.checked?layout.hiddenWidgets.filter(x=>x!==key):[...layout.hiddenWidgets,key];renderAll();return;}const lock=e.target.dataset.widgetLock;if(lock){beginDashboardEdit();const layout=activeDashboardLayout();layout.lockedWidgets=e.target.checked?[...new Set([...layout.lockedWidgets,lock])]:layout.lockedWidgets.filter(x=>x!==lock);renderDashboard();renderSettings();return;}if(e.target.matches('[data-widget-width],[data-widget-height]')){resolveDashboardCollisions(activeDashboardLayout());renderDashboard();renderSettings();}});
-  $('#editorAppearanceWidgetSelect').addEventListener('change',e=>{selectedAppearanceWidgetKey=e.target.value;renderDashboardAppearanceEditor();dismissDashboardAppearanceGuide();});
-  $('#dismissAppearanceGuide').onclick=dismissDashboardAppearanceGuide;
+  $('#editorAppearanceWidgetSelect').addEventListener('change',e=>{selectedAppearanceWidgetKey=e.target.value;renderDashboardAppearanceEditor();});
   $('#dashboardAppearanceControls').addEventListener('input',e=>{const color=e.target.dataset.widgetColor,opacity=e.target.dataset.widgetOpacity,key=e.target.dataset.widgetKey;if(color&&key){updateWidgetStyle(key,{[color]:e.target.value},{refreshControls:false});return;}if(opacity&&selectedAppearanceWidgetKey){updateWidgetStyle(selectedAppearanceWidgetKey,{backgroundOpacity:Number(e.target.value)},{refreshControls:false});const output=e.target.parentElement.querySelector('output');if(output)output.textContent=`${e.target.value}%`;}});
   $('#dashboardAppearanceControls').addEventListener('change',async e=>{const key=e.target.dataset.widgetTheme,theme=key&&e.target.value;if(key){const preset=widgetPresetStyle(theme,key);updateWidgetStyle(key,{theme,...preset});renderDashboard();renderSettings();return;}const uploadKey=e.target.dataset.widgetBackgroundUpload,file=e.target.files?.[0];if(!uploadKey||!file)return;e.target.value='';try{const blob=await preparePhoto(file),oldDraft=widgetBackgroundDraftUrls.get(uploadKey);if(oldDraft)URL.revokeObjectURL(oldDraft);const previewUrl=URL.createObjectURL(blob);widgetBackgroundDraftBlobs.set(uploadKey,{blob,name:file.name});widgetBackgroundDraftUrls.set(uploadKey,previewUrl);updateWidgetStyle(uploadKey,{backgroundPhoto:true});renderDashboard();renderSettings();toast('背景照片已預覽；儲存版面後套用。');}catch(error){console.warn('Widget background upload failed',error);toast(error.message||'背景照片無法讀取，請再試一次。');}});
   $('#dashboardAppearanceControls').addEventListener('click',e=>{const clear=e.target.closest('[data-widget-background-clear]');if(clear){updateWidgetStyle(clear.dataset.widgetBackgroundClear,{backgroundPhoto:false});renderDashboard();renderSettings();toast('已移除欄位背景照片。');}});

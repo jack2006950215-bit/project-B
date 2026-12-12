@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f7f4">
   <meta name="description" content="把課業期限拆成讀書步驟，安排專注時間，回顧學習與生活收支。">
   <title>拾光 StudyFlow｜大學生讀書與行事曆</title>
-  <link rel="stylesheet" href="./styles.css?v=onboarding-study-widget-20261212-3">
+  <link rel="stylesheet" href="./styles.css?v=onboarding-study-widget-20261212-4">
 </head>
 <body>
 <div class="app-shell">
@@ -43,7 +43,7 @@
       </div>
     </header>
     <div id="authStatus" class="auth-status" role="status" aria-live="polite" hidden></div>
-    <div id="dashboardEditor" class="dashboard-editor" role="region" aria-label="編輯首頁版面" hidden><div class="dashboard-editor-toolbar"><span>拖曳小工具加入畫布；拖曳卡片 ⠿ 移動、右下角調整大小，固定位置的欄位不會被拖動；按「編輯文字方塊」後可拖移文字、調整文字框大小時字體也會同步縮放；空白格可建立透明留白。</span><div class="button-row"><label id="textBoxFontSizeControl" class="text-box-font-control" hidden>字體大小 <input id="textBoxFontSize" type="range" min="8" max="64" step="1" value="14" aria-label="選取文字方塊的字體大小"><output>14px</output></label><button class="outline-button" id="editTextBoxes" type="button" aria-pressed="false">編輯文字方塊</button><button class="outline-button" id="cancelDashboardEdit" type="button">取消</button><button class="primary-button" id="saveDashboardEdit" type="button">儲存版面</button></div></div><section id="dashboardAppearancePanel" class="dashboard-appearance-panel" aria-label="首頁卡片外觀與背景"><div class="dashboard-appearance-heading"><div><span class="eyebrow green">外觀與背景</span><h2>修改首頁卡片</h2><p>在調整版面時直接選擇卡片、修改外觀；完成後按上方「儲存版面」。</p></div><label for="editorAppearanceWidgetSelect">選擇要修改的卡片<select id="editorAppearanceWidgetSelect" class="soft-select" aria-describedby="dashboardAppearanceHint"></select></label></div><p id="dashboardAppearanceHint" class="dashboard-appearance-hint">先選擇卡片，再修改樣式、顏色或背景照片。</p><div id="dashboardAppearanceGuide" class="dashboard-appearance-guide" hidden><span class="appearance-guide-number">1</span><div><strong>從這裡選擇卡片</strong><p>點選上方的卡片選單，再挑一張首頁卡片；下方就會出現它的外觀和背景設定。完成後按上方「儲存版面」。</p></div><button id="dismissAppearanceGuide" type="button" aria-label="關閉指示">知道了</button></div><div id="dashboardAppearanceControls"></div></section><section class="widget-library-panel" aria-label="小工具資料庫"><div class="library-heading"><div><strong>小工具</strong><small>拖曳或按＋加入首頁</small></div><input id="widgetLibrarySearch" class="soft-input" type="search" placeholder="搜尋小工具" aria-label="搜尋小工具"></div><div id="widgetLibrary" class="widget-library"></div></section></div>
+    <div id="dashboardEditor" class="dashboard-editor" role="region" aria-label="編輯首頁版面" hidden><div class="dashboard-editor-toolbar"><span>拖曳小工具加入畫布；拖曳卡片 ⠿ 移動、右下角調整大小，固定位置的欄位不會被拖動；按「編輯文字方塊」後可拖移文字、調整文字框大小時字體也會同步縮放；空白格可建立透明留白。</span><div class="button-row"><label id="textBoxFontSizeControl" class="text-box-font-control" hidden>字體大小 <input id="textBoxFontSize" type="range" min="8" max="64" step="1" value="14" aria-label="選取文字方塊的字體大小"><output>14px</output></label><button class="outline-button" id="editTextBoxes" type="button" aria-pressed="false">編輯文字方塊</button><button class="outline-button" id="cancelDashboardEdit" type="button">取消</button><button class="primary-button" id="saveDashboardEdit" type="button">儲存版面</button></div></div><section id="dashboardAppearancePanel" class="dashboard-appearance-panel" aria-label="首頁卡片外觀與背景"><div class="dashboard-appearance-heading"><div><span class="eyebrow green">外觀與背景</span><h2>修改首頁卡片</h2><p>在調整版面時直接選擇卡片、修改外觀；完成後按上方「儲存版面」。</p></div><label for="editorAppearanceWidgetSelect">選擇要修改的卡片<select id="editorAppearanceWidgetSelect" class="soft-select" aria-describedby="dashboardAppearanceHint"></select></label></div><p id="dashboardAppearanceHint" class="dashboard-appearance-hint">先選擇卡片，再修改樣式、顏色或背景照片。</p><div id="dashboardAppearanceControls"></div></section><section class="widget-library-panel" aria-label="小工具資料庫"><div class="library-heading"><div><strong>小工具</strong><small>拖曳或按＋加入首頁</small></div><input id="widgetLibrarySearch" class="soft-input" type="search" placeholder="搜尋小工具" aria-label="搜尋小工具"></div><div id="widgetLibrary" class="widget-library"></div></section></div>
     <section id="page-home" class="page active" aria-labelledby="homeTitle">
       <div class="page-heading"><div><p id="todayLabel" class="eyebrow"></p><h1 id="homeTitle">早安，今天先做一小步</h1><p class="muted">把想做的事記下來，再照自己的步調前進。</p></div><div class="button-row home-heading-actions"><button class="outline-button" id="editDashboard" type="button">調整版面</button><button class="primary-button" id="homeAddTask">＋ 快速新增</button></div></div>
       <div id="dashboardGrid" class="dashboard-grid">
@@ -104,9 +104,9 @@
 </div>
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><span id="modalEyebrow" class="eyebrow"></span><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-button" type="button" aria-label="關閉">×</button></header><form id="itemForm" class="modal-form"></form></section></div>
 <div id="tutorialBackdrop" class="tutorial-backdrop" hidden>
-  <section class="tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="tutorialStepTitle" aria-describedby="tutorialStepBody">
+  <section class="tutorial-dialog" role="dialog" aria-modal="false" aria-labelledby="tutorialStepTitle" aria-describedby="tutorialStepBody">
     <button id="tutorialClose" class="tutorial-close" type="button" aria-label="關閉教學">×</button>
-    <div class="tutorial-kicker"><span>拾光 StudyFlow</span><span id="tutorialStepCount">第 1 步，共 6 步</span></div>
+    <div class="tutorial-kicker"><span>拾光 StudyFlow</span><span id="tutorialStepCount">第 1 步，共 7 步</span></div>
     <div class="tutorial-progress" aria-hidden="true"><span id="tutorialProgress"></span></div>
     <div class="tutorial-content" aria-live="polite">
       <p id="tutorialStepEyebrow" class="eyebrow green">先從讀書開始</p>
@@ -146,7 +146,7 @@
 </svg>
 </template>
 
-<script type="module" src="./app.js?v=onboarding-study-widget-20261212-2"></script>
+<script type="module" src="./app.js?v=onboarding-study-widget-20261212-3"></script>
 <script type="module" src="./auth.js?v=onboarding-study-widget-20261212-2"></script>
 <script type="module" src="./legacy-migrate.js"></script>
 <script type="module" src="./assistant.js?v=study-schedule-20261205-1"></script>
