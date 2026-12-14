@@ -644,3 +644,29 @@
 .study-time-window{grid-template-columns:65px minmax(0,1fr) 20px minmax(0,1fr) 32px}.study-window-clock{display:grid;grid-template-columns:minmax(45px,.7fr) 8px minmax(50px,.8fr) minmax(70px,1fr);align-items:center;gap:4px;min-width:0}.study-window-clock>span{text-align:center;color:var(--muted)}.study-window-clock .soft-select{width:100%;min-width:0;padding:7px 5px;font-size:11px}.study-cycle-fields{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(220px,1.2fr);align-items:end;gap:12px;max-width:720px}.study-cycle-duration-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.study-cycle-preset-actions{display:flex;gap:12px;margin:0 0 13px}.study-cycle-preset-actions button{padding:5px 2px}.study-rest-card{border-color:#f0e6d4;background:#fffdf9}.study-rest-segment .study-timetable-line:before{background:#efe4cf}.study-rest-segment .study-timetable-line span{border-color:#d4a459}.study-rest-segment.resting .study-timetable-line span{background:#d4a459}.study-timetable-item.study-rest-segment{margin-top:-2px}.time-entry.is-study-plan{border:1px dashed #6c9c87;background:color-mix(in srgb,var(--entry-color) 22%,#fff);opacity:.82}.time-entry.is-study-plan b{color:#3f6f5a}.time-entry.is-study-break{border-color:#c99d58;background:#f9efdc}.time-entry.is-study-break b{color:#866a3e}
 @media(max-width:600px){.study-time-window{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 28px;gap:5px}.study-time-window>label{grid-column:1/-1}.study-time-window .study-window-clock:first-of-type{grid-column:1}.study-time-window>span{grid-column:2;grid-row:2}.study-time-window .study-window-clock:last-of-type{grid-column:3}.study-time-window>[data-remove-study-window]{grid-column:4;grid-row:2}.study-window-clock{grid-template-columns:minmax(36px,.65fr) 6px minmax(45px,.75fr) minmax(58px,1fr);gap:2px}.study-window-clock .soft-select{padding-inline:3px;font-size:10px}.study-cycle-fields{grid-template-columns:1fr;gap:8px}.field-font-scales{min-width:0}.field-font-scale-row{grid-template-columns:minmax(90px,1fr) minmax(65px,1fr) 38px!important}}
 .page-typography-panel .field-font-scales{max-height:min(48vh,360px);overflow:auto;padding-top:4px;border-top:1px solid #edf2ef}.page-typography-panel .field-font-scale-row{grid-template-columns:minmax(96px,1fr) minmax(80px,1.1fr) 38px!important;font-size:10px!important;white-space:normal}.dashboard-grid.text-box-editing [data-widget-text-box]{user-select:none}.dashboard-grid.text-box-editing button[data-widget-text-box]{touch-action:none}
+
+/* Readable task pages with tighter spacing and page level type controls. */
+.page-heading-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#page-tasks>.card,#page-studyplans>.card{padding:16px}
+#page-tasks .task-filters{gap:7px;margin-bottom:12px}
+#page-tasks .task-row{padding:9px 0;gap:9px}
+#page-tasks .task-list-section{margin-top:11px}
+#page-tasks .task-list-section>h3{margin-bottom:5px}
+#page-tasks .study-task-tree{gap:6px}
+#page-tasks .task-tree-course>summary,#page-tasks .task-tree-chapter>summary{padding:8px 11px}
+#page-tasks .task-tree-leaves{padding:0 10px 5px}
+#page-studyplans .study-course-grid{gap:7px}
+#page-studyplans .study-course-card{padding:9px}
+#page-studyplans .study-course-detail-panel{padding-top:8px}
+#page-studyplans .course-task-list{gap:4px}
+#page-studyplans .course-task-item{padding:6px 8px}
+#page-studyplans .study-builder-card,#page-studyplans .study-scheduler-card{margin-top:11px}
+#page-studyplans .study-task-form{gap:11px}
+#page-studyplans .study-task-builder{gap:9px}
+#page-studyplans .study-task-column{padding:12px}
+#page-studyplans .study-template-options{gap:4px;margin-top:7px}
+.page-typography-tools>summary{font-size:12px}
+.ledger-meal-field[hidden]{display:none!important}
+.dashboard-grid .text-box-marquee{position:absolute;z-index:29;border:1px solid #37816d;border-radius:4px;background:rgba(55,129,109,.12);pointer-events:none}
+.dashboard-grid.text-box-editing .widget{touch-action:none;user-select:none}
+@media(max-width:760px){.page-heading-tools{gap:6px}.page-heading-tools .page-typography-tools{margin-left:0}.page-heading:has(.page-heading-tools){align-items:flex-start}.page-heading-tools{justify-content:flex-end}}
