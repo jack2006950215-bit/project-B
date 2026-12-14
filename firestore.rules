@@ -1,21 +1,75 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    function isAuthenticated() {
+      return request.auth != null;
     }
-
-    match /users/{userId}/planner/{documentId} {
-      allow read: if isOwner(userId) && documentId == 'state';
-      allow create, update: if isOwner(userId)
-        && documentId == 'state'
-        && request.resource.data.keys().hasOnly(['uid', 'payload', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['uid', 'payload', 'updatedAt'])
-        && request.resource.data.uid == request.auth.uid
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function hasExactKeys(data, keys) {
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+    function hasImmutableUid() {
+      return !('uid' in resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+    function isValidLegacyState(userId) {
+      return hasExactKeys(request.resource.data, ['uid', 'payload', 'updatedAt'])
+        && request.resource.data.uid == userId
         && request.resource.data.payload is string
         && request.resource.data.payload.size() <= 800000
         && request.resource.data.updatedAt == request.time;
+    }
+    function isValidManifest(userId) {
+      return hasExactKeys(request.resource.data, ['uid', 'formatVersion', 'generation', 'chunkCount', 'payloadBytes', 'updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.formatVersion == 2
+        && request.resource.data.generation is string
+        && request.resource.data.generation.size() <= 64
+        && request.resource.data.chunkCount is int
+        && request.resource.data.chunkCount >= 1
+        && request.resource.data.chunkCount <= 100
+        && request.resource.data.payloadBytes is int
+        && request.resource.data.payloadBytes >= 1
+        && request.resource.data.payloadBytes <= 20000000
+        && request.resource.data.updatedAt == request.time;
+    }
+    function isValidChunk(userId) {
+      return hasExactKeys(request.resource.data, ['uid', 'generation', 'index', 'payloadPart', 'updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.generation is string
+        && request.resource.data.generation.size() <= 64
+        && request.resource.data.index is int
+        && request.resource.data.index >= 0
+        && request.resource.data.index < 100
+        && request.resource.data.payloadPart is string
+        && request.resource.data.payloadPart.size() <= 200000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /users/{userId}/planner/{documentId} {
+      allow get: if isOwner(userId) && documentId == 'state';
+      allow list: if false;
+      allow create: if isOwner(userId) && documentId == 'state'
+        && (isValidLegacyState(userId) || isValidManifest(userId));
+      allow update: if isOwner(userId) && documentId == 'state'
+        && hasImmutableUid()
+        && (isValidLegacyState(userId) || isValidManifest(userId));
       allow delete: if false;
+
+      match /chunks/{chunkId} {
+        allow get: if isOwner(userId) && documentId == 'state'
+          && resource.data.uid == userId;
+        allow list: if isOwner(userId) && documentId == 'state'
+          && resource.data.uid == userId;
+        allow create: if isOwner(userId) && documentId == 'state'
+          && isValidChunk(userId);
+        allow update: if isOwner(userId) && documentId == 'state'
+          && hasImmutableUid()
+          && isValidChunk(userId);
+        allow delete: if isOwner(userId) && documentId == 'state'
+          && resource.data.uid == userId;
+      }
     }
 
     match /{document=**} {

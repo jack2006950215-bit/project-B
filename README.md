@@ -40,7 +40,7 @@ python3 -m http.server 8000
 
 排程提醒與計時鈴聲由目前開啟的瀏覽器分頁提供，不是背景推播；瀏覽器需允許通知。Google Calendar 雙向同步也不在這個版本。
 
-同步資料目前以每位使用者一份 planner state 保存，應用端在 780 KB 時停止上傳，以低於 Firestore 單文件上限。AI 小幫手使用 Firebase AI Logic 與 App Check；Firebase 專案需啟用對應服務，並在授權網域上使用。
+同步資料會以每位使用者一份 planner state manifest 加上多個 chunks 保存；應用端限制快照最多 20 MB，並以單一 Firestore batch 原子更新。舊版最多 800 KB 的單文件資料會在登入後安全轉換。AI 小幫手使用 Firebase AI Logic 與 App Check；Firebase 專案需啟用對應服務，並在授權網域上使用。
 
 ## 舊版保存與資料
 
