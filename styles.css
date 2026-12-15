@@ -695,3 +695,5 @@
 @media(max-width:520px){.task-completion-fields{grid-template-columns:1fr}}
 .day-event-dot.focus{background:#eeeff8;color:#666e9a}
 .hourly-entry.focus-record{color:#535b83}
+
+.agenda-title-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.agenda-time-action{display:inline-flex;margin:0;padding:5px 9px;font-size:11px}#studyPauseDialog,#studyReturnDialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto}#studyPauseDialog .button-row,#studyReturnDialog .button-row{justify-content:flex-end;flex-wrap:wrap}@media(max-width:600px){#studyPauseDialog .button-row>*,#studyReturnDialog .button-row>*{flex:1 1 100%}}
