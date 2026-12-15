@@ -91,9 +91,9 @@ let plannerSelectedCourseIds=null,plannerSelectedTaskIds=new Set();
 let homeCalendarDate=dayKey(),studyScheduleDraft=null;
 const tutorialSteps=[
   {eyebrow:'先從讀書開始',title:'把課業變成看得見的下一步',body:'每按一次「下一步」，畫面都會切換到對應功能，並標出要看的區域。先從首頁的今日任務開始認識 StudyFlow。',tip:'左下角可隨時略過；也能用「上一步」回看。',page:'home',targets:['#dashboardGrid .tasks-widget','#page-home .page-heading']},
-  {eyebrow:'第一步｜讀書任務',title:'先建立科目，再拆出讀書步驟',body:'現在在「讀書任務」頁。先在上方新增科目，再到下方選科目、章節和常用小任務，建立後每個步驟都能分開追蹤。',tip:'報告或考試的長期準備也能在頁面下方建立。',page:'studyplans',targets:['#page-studyplans .study-subjects-card','#page-studyplans .study-builder-card']},
+  {eyebrow:'第一步｜讀書任務',title:'先建立科目，再拆出讀書步驟',body:'現在在「讀書任務」頁。先新增科目，再點「批次新增」選科目、章節和常用小任務，建立後每個步驟都能分開追蹤。',tip:'報告或考試的長期準備也能在頁面下方建立。',page:'studyplans',targets:['#page-studyplans .study-subjects-card','#page-studyplans .study-builder-card']},
   {eyebrow:'第二步｜今日總覽',title:'在首頁查看今天要完成的任務',body:'這張卡片把一般待辦和讀書任務分開顯示。點任務前的勾選可完成它，也可以展開清單或按「管理讀書任務」。',tip:'讀書任務區預設較大，方便快速找到今天要讀的內容。',page:'home',targets:['#dashboardGrid .tasks-widget','#page-home .page-heading']},
-  {eyebrow:'第三步｜安排時間',title:'把讀書任務排進今天的空檔',body:'在「今日讀書安排」勾選要做的任務，調整每段讀書和休息時間，再按「排入今日空檔」。系統會避開行事曆已有的行程。',tip:'到點提醒需要允許瀏覽器通知，並保持網頁開啟。',page:'studyplans',targets:['#page-studyplans .study-scheduler-card']},
+  {eyebrow:'第三步｜安排時間',title:'把讀書任務排進今天的空檔',body:'選擇日期、可讀時段和每輪長度，按「預覽讀書課表」，確認後才會加入行事曆。系統會避開行事曆已有的行程。',tip:'到點提醒需要允許瀏覽器通知，並保持網頁開啟。',page:'studyplans',studyView:'schedule',targets:['#page-studyplans .study-scheduler-card']},
   {eyebrow:'第四步｜開始專注',title:'選擇任務，開始一段專注時間',body:'在這裡選擇要專注的任務，設定倒數或正向計時，再按「開始專注」。完成後會留下紀錄，也會累積到連結的讀書任務。',tip:'忘了開計時器時，可以按頁面上方的「手動補記」。',page:'focus',targets:['#page-focus .focus-large']},
   {eyebrow:'第五步｜回顧進度',title:'看看時間花在哪裡，調整讀書節奏',body:'學習分析會整理選定期間的投入時間、完成任務和專注次數，並顯示每日趨勢與類別分布。',tip:'可以在右上角切換最近 7 天或 30 天。',page:'analysis',targets:['#page-analysis .analysis-grid','#page-analysis .metric-grid']},
   {eyebrow:'最後一步｜個人化首頁',title:'在調整版面裡修改卡片外觀',body:'已開啟首頁版面編輯。直接按首頁卡片上方的「外觀」，就能調整該欄位的樣式、顏色和背景照片。',tip:'教學完成後會留在編輯器；設定完成記得按上方「儲存版面」。',page:'home',dashboardEditor:true,targets:['[data-widget-appearance]']}
@@ -234,11 +234,13 @@ function renderHeader() {
   $('#todayFocusTotal').textContent=fmtMinutes(mins); $('#weekFocusTotal').textContent=fmtMinutes(week); $('#focusPageWeekTotal').textContent=`本週 ${fmtMinutes(week)}`;
   const doneToday=state.tasks.filter(t=>t.done&&t.completedAt.slice(0,10)===dayKey()).length;
   $('#reflectionTitle').textContent=doneToday?`今天完成 ${doneToday} 項任務`:'每一步都算數';
-  $('#reflectionText').textContent=doneToday?'你已經為重要的事留下一些時間，依自己的步調繼續。':'新增任務或完成一段專注時間，這裡會呈現你的進度。';
+  $('#reflectionText').textContent=mins?`今天已專注 ${fmtMinutes(mins)}，本週累計 ${fmtMinutes(week)}。`:doneToday?'你已經為重要的事留下一些時間，依自己的步調繼續。':'新增任務或完成一段專注時間，這裡會呈現你的進度。';
   renderDashboardClock();
   renderAnalogClock();
 }
-function renderDashboardClock(){const now=new Date(),time=$('#dashboardClockTime'),date=$('#dashboardClockDate');if(time)time.textContent=now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});if(date)date.textContent=now.toLocaleDateString('zh-TW',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+function renderDashboardClock(){const now=new Date(),hour=now.getHours(),greeting=hour<5?'夜深了，記得休息':hour<12?'早安，今天先做一小步':hour<18?'午安，繼續今天的進度':'晚上好，看看今天的進度';
+  if($('#homeTitle').textContent!==greeting)$('#homeTitle').textContent=greeting;
+  const time=$('#dashboardClockTime'),date=$('#dashboardClockDate');if(time)time.textContent=now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});if(date)date.textContent=now.toLocaleDateString('zh-TW',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
 function renderAnalogClock(){const face=$('.analog-clock-face');if(face&&!face.dataset.ticksReady){const ticks=document.createElement('div');ticks.className='analog-ticks';ticks.setAttribute('aria-hidden','true');ticks.innerHTML=Array.from({length:60},(_,i)=>`<i class="analog-tick ${i%5===0?'major':''}" style="--tick-angle:${i*6}deg"></i>`).join('');face.prepend(ticks);face.dataset.ticksReady='true';}const now=new Date(),hours=now.getHours()%12,minutes=now.getMinutes(),seconds=now.getSeconds();const hour=$('#analogHourHand'),minute=$('#analogMinuteHand'),second=$('#analogSecondHand'),label=$('#analogClockDigital');if(hour)hour.style.setProperty('--angle',`${(hours+minutes/60)*30}deg`);if(minute)minute.style.setProperty('--angle',`${(minutes+seconds/60)*6}deg`);if(second)second.style.setProperty('--angle',`${seconds*6}deg`);if(label)label.textContent=now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
 function openMediaDatabase(){if(mediaDatabasePromise)return mediaDatabasePromise;if(!('indexedDB'in window))return Promise.reject(new Error('此瀏覽器不支援本機照片保存。'));mediaDatabasePromise=new Promise((resolve,reject)=>{const request=indexedDB.open('studyflow-media',2);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'});if(!db.objectStoreNames.contains('widgetBackgrounds'))db.createObjectStore('widgetBackgrounds',{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('無法開啟本機照片資料庫。'));});return mediaDatabasePromise;}
 async function savePhotoRecord(blob,name){const db=await openMediaDatabase(),tx=db.transaction('photos','readwrite');tx.objectStore('photos').put({id:currentUser||'guest',blob,name:String(name||'photo').slice(0,180),savedAt:Date.now()});return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('照片儲存失敗。'));tx.onabort=()=>reject(tx.error||new Error('照片儲存失敗。'));});}
@@ -253,13 +255,16 @@ async function loadWidgetBackground(key){const owner=currentUser||'guest';if(wid
 function applyWidgetStyle(element,key,value){if(!element)return;const fallback=defaultWidgetStyle(key),style={...fallback,...(value||{})};element.dataset.styleTheme=style.theme||fallback.theme;element.style.setProperty('--widget-background',style.backgroundColor||fallback.backgroundColor);element.style.setProperty('--widget-border-color',style.borderColor||fallback.borderColor);element.style.setProperty('--widget-text-color',style.textColor||fallback.textColor);element.style.setProperty('--widget-photo-opacity',`${Math.max(0,Math.min(100,Number(style.backgroundOpacity)||0))/100}`);const url=style.backgroundPhoto?(widgetBackgroundDraftUrls.get(key)||widgetBackgroundUrls.get(key)):'';element.style.setProperty('--widget-photo-image',url?`url("${url}")`:'none');}
 async function renderDashboardPhoto(){const image=$('#dashboardPhotoImage'),placeholder=$('#dashboardPhotoPlaceholder'),remove=$('#photoRemoveButton');if(!image||!placeholder)return;const version=++photoLoadVersion;if(photoObjectUrl)URL.revokeObjectURL(photoObjectUrl);photoObjectUrl=null;image.removeAttribute('src');image.hidden=true;placeholder.hidden=false;if(remove)remove.hidden=true;try{const record=await getPhotoRecord();if(version!==photoLoadVersion)return;if(!record?.blob)return;photoObjectUrl=URL.createObjectURL(record.blob);image.src=photoObjectUrl;image.alt=record.name?`我收藏的照片：${record.name}`:'我收藏的照片';image.hidden=false;placeholder.hidden=true;if(remove)remove.hidden=false;}catch(error){console.warn('Could not load local dashboard photo',error);if(version===photoLoadVersion)placeholder.querySelector('small').textContent='無法讀取這台裝置的照片';}}
 async function preparePhoto(file){if(!file?.type?.startsWith('image/'))throw new Error('請選擇圖片檔案。');if(file.size>15*1024*1024)throw new Error('照片需小於 15 MB。');if(!window.createImageBitmap)return file;const bitmap=await createImageBitmap(file),scale=Math.min(1,1600/bitmap.width,1600/bitmap.height),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));return compressed||file;}
+function taskFocusButton(task) {
+  return task.done ? '' : `<button type="button" class="mini-action task-focus" data-task-focus="${esc(task.id)}" aria-label="開始專注：${esc(task.title)}">▶ 開始專注</button>`;
+}
 function taskMarkup(task,{compact=false,title=task.title,hierarchical=false}={}) {
   const completed=task.done;
   const due=task.due?`${task.due}${task.time?` ${task.time}`:task.allDay?' 全天':''}`:'未設定期限';
   const course=courseName(task.courseId),plan=state.studyPlans.find(item=>item.id===task.studyPlanId);
   const tags=[hierarchical?'':task.taskType==='study'?'讀書任務':'一般待辦',hierarchical?'':course,hierarchical?'':task.chapter,plan?`${plan.kind==='exam'?'考試':'報告'}計畫`:'',hierarchical&&task.category==='讀書'?'':task.category,task.repeat!=='none'?taskRepeatLabel(task.repeat):''].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('');
   const steps=task.steps.length&&!completed?`<div class="task-steps">${task.steps.map((s,i)=>`<label class="step-label"><input type="checkbox" data-step="${i}" data-task="${esc(task.id)}" ${s.done?'checked':''}><span>${esc(s.text)}</span></label>`).join('')}</div>`:'';
-  return `<article class="task-row ${completed?'done':''}" data-task-row="${esc(task.id)}"><button class="check-button ${completed?'checked':''}" data-toggle-task="${esc(task.id)}" aria-label="${completed?'取消完成':'完成任務'}">${completed?'✓':''}</button><div class="task-copy"><div class="task-name">${esc(title)}</div><div class="task-meta">${tags}${esc(due)}${task.estimatedMinutes?` · 約 ${task.estimatedMinutes} 分鐘`:''}${task.steps.length?` · ${task.steps.filter(x=>x.done).length}/${task.steps.length} 步`:''}</div>${steps}</div><div class="task-actions"><button class="mini-action" data-edit-task="${esc(task.id)}">編輯</button><button class="mini-action" data-delete-task="${esc(task.id)}">移至垃圾桶</button></div></article>`;
+  return `<article class="task-row ${completed?'done':''}" data-task-row="${esc(task.id)}"><button class="check-button ${completed?'checked':''}" data-toggle-task="${esc(task.id)}" aria-label="${completed?'取消完成':'完成任務'}">${completed?'✓':''}</button><div class="task-copy"><div class="task-name">${esc(title)}</div><div class="task-meta">${tags}${esc(due)}${task.estimatedMinutes?` · 約 ${task.estimatedMinutes} 分鐘`:''}${task.steps.length?` · ${task.steps.filter(x=>x.done).length}/${task.steps.length} 步`:''}</div>${steps}</div><div class="task-actions">${taskFocusButton(task)}<button class="mini-action" data-edit-task="${esc(task.id)}">編輯</button><button class="mini-action" data-delete-task="${esc(task.id)}">移至垃圾桶</button></div></article>`;
 }
 function studyTaskParts(task){
   const course=courseName(task.courseId),parts=String(task.title||'').split('｜');
@@ -320,14 +325,15 @@ function renderDashboard() {
   const studyTodayById=new Map(tasksOn(today).filter(t=>t.taskType==='study').map(t=>[t.id,t]));
   for(const block of state.studyBlocks.filter(item=>item.date===today&&item.status!=='skipped')){const task=taskById(block.taskId);if(task&&!task.done&&task.taskType==='study')studyTodayById.set(task.id,task);}
   const studyToday=[...studyTodayById.values()].sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.title||'').localeCompare(b.title||'')),studyTodayIds=new Set(studyToday.map(t=>t.id)),otherStudy=openStudyTasks.filter(t=>!studyTodayIds.has(t.id)),unassignedOtherStudy=otherStudy.filter(task=>!task.courseId),assignedOtherStudy=otherStudy.filter(task=>task.courseId);
-  $('#openTodoTaskCount').textContent=todoChoices.length;
-  $('#todayTodoTasks').innerHTML=todoToday.length?visibleTodo.map(t=>taskMarkup(t)).join(''):`<div class="empty-state">${futureTodoTasks.length?'今天沒有普通任務；先看看接下來的項目：':'今天沒有普通任務。'}</div>${visibleTodo.map(t=>taskMarkup(t)).join('')}`;
-  $('#allTodoTasksDisclosure').innerHTML=`<summary>顯示其他普通任務（${extraTodo.length}）</summary><div class="disclosure-list">${extraTodo.map(t=>taskMarkup(t)).join('')||'<p class="hint">目前沒有其他未完成普通任務。</p>'}<button class="link-button" data-page="tasks">前往完整任務清單　›</button></div>`;
+  $('#openTodoTaskCount').textContent=todoToday.length;
+  $('#allTodoTasksDisclosure').hidden=!extraTodo.length;
+  $('#todayTodoTasks').innerHTML=todoToday.length?visibleTodo.map(t=>taskMarkup(t)).join(''):`<div class="empty-state">${futureTodoTasks.length?'今天沒有一般待辦。以下即將到期':'今天沒有一般待辦。'}</div>${visibleTodo.map(t=>taskMarkup(t)).join('')}`;
+  $('#allTodoTasksDisclosure').innerHTML=`<summary>顯示其他一般待辦（${extraTodo.length}）</summary><div class="disclosure-list">${extraTodo.map(t=>taskMarkup(t)).join('')||'<p class="hint">目前沒有其他未完成一般待辦。</p>'}<button class="link-button" data-page="tasks">前往完整任務清單　›</button></div>`;
   $('#openStudyTaskCount').textContent=studyToday.length;
   $('#todayStudyTasks').innerHTML=studyToday.length?studyTaskTreeMarkup(studyToday,{courseOpen:true,chapterOpen:studyToday.length<=3}):'<div class="empty-state">今天還沒有排定讀書任務。</div>';
   $('#unassignedStudyTasks').innerHTML=unassignedOtherStudy.length?`<section class="unassigned-study-preview"><h4>未指定科目 <span class="count-pill">${unassignedOtherStudy.length}</span></h4><div class="task-list">${unassignedOtherStudy.map(task=>taskMarkup(task,{title:studyTaskParts(task).title,hierarchical:true})).join('')}</div></section>`:'';
   $('#otherStudyTasksDisclosure').hidden=!assignedOtherStudy.length;
-  $('#otherStudyTasksDisclosure').innerHTML=`<summary>其他待安排讀書任務（${assignedOtherStudy.length}）</summary><div class="disclosure-list">${studyTaskTreeMarkup(assignedOtherStudy,{courseOpen:false,chapterOpen:false})}<button class="link-button" data-page="studyplans">前往安排讀書任務　›</button></div>`;
+  $('#otherStudyTasksDisclosure').innerHTML=`<summary>其他待安排讀書任務（${assignedOtherStudy.length}）</summary><div class="disclosure-list">${studyTaskTreeMarkup(assignedOtherStudy,{courseOpen:false,chapterOpen:false})}<button class="link-button" data-page="studyplans" data-study-view="schedule">前往安排讀書任務　›</button></div>`;
   renderHomeCalendar();
   const week=weekSessions(); renderCategoryChart($('#homeCategoryChart'),week);
   const grid=$('#dashboardGrid'); const widgets=new Map($$('.widget',grid).map(el=>[el.dataset.widget,el]));
@@ -493,7 +499,7 @@ function renderTaskList() {
   fillCourseSelect($('#taskCourseFilter'),true); const course=$('#taskCourseFilter').value||'all',status=$('#taskStatusFilter').value||'open',kind=$('#taskTypeFilter')?.value||'all',q=($('#taskSearch').value||'').trim().toLowerCase();
   const list=state.tasks.filter(t=>(kind==='all'||t.taskType===kind)&&(course==='all'||t.courseId===course)&&(status==='all'||(status==='done'?t.done:!t.done))&&(!q||`${t.title} ${courseName(t.courseId)} ${t.category}`.toLowerCase().includes(q))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'').localeCompare(b.time||''));
   const todoTasks=list.filter(task=>task.taskType!=='study'),studyTasks=list.filter(task=>task.taskType==='study'),sections=[];
-  if(todoTasks.length)sections.push(`<section class="task-list-section"><h3>普通任務 <span class="count-pill">${todoTasks.length}</span></h3><div class="task-list">${todoTasks.map(task=>taskMarkup(task)).join('')}</div></section>`);
+  if(todoTasks.length)sections.push(`<section class="task-list-section"><h3>一般待辦 <span class="count-pill">${todoTasks.length}</span></h3><div class="task-list">${todoTasks.map(task=>taskMarkup(task)).join('')}</div></section>`);
   if(studyTasks.length)sections.push(`<section class="task-list-section"><h3>讀書任務 <span class="count-pill">${studyTasks.length}</span></h3>${studyTaskTreeMarkup(studyTasks,{courseOpen:true,chapterOpen:studyTasks.length<=3})}</section>`);
   $('#taskListCount').textContent=`${list.length} 項`; $('#allTasksList').innerHTML=sections.length?sections.join(''):'<div class="empty-state">目前沒有符合條件的任務。可以先快速新增一項。</div>';
   renderFocusTaskOptions();
@@ -686,7 +692,7 @@ function applyStudyCyclePreset(id){const preset=state.settings.studyCyclePresets
 function saveStudyCyclePreset(){const focus=Number($('#studyFocusMinutes').value),rest=Number($('#studyBreakMinutes').value);if(!Number.isInteger(focus)||focus<5||focus>180||!Number.isInteger(rest)||rest<0||rest>60){toast('先輸入有效的專注與休息分鐘。');return;}const name=prompt('為這組方案取個名稱，例如「考前長專注」：');if(!name?.trim())return;const title=name.trim().slice(0,30),existing=state.settings.studyCyclePresets.find(item=>!item.builtIn&&item.name.toLocaleLowerCase()===title.toLocaleLowerCase()),preset={id:existing?.id||uid(),name:title,focusMinutes:focus,breakMinutes:rest,builtIn:false};if(existing)state.settings.studyCyclePresets[state.settings.studyCyclePresets.indexOf(existing)]=preset;else state.settings.studyCyclePresets.push(preset);persist();renderStudyCyclePresets();$('#studyCyclePreset').value=preset.id;renderStudyCyclePresets();$('#studyCyclePreset').value=preset.id;toast(`已儲存「${title}」方案。`);}
 function deleteStudyCyclePreset(){const preset=state.settings.studyCyclePresets.find(item=>item.id===$('#studyCyclePreset').value);if(!preset||preset.builtIn)return;state.settings.studyCyclePresets=state.settings.studyCyclePresets.filter(item=>item.id!==preset.id);persist();$('#studyCyclePreset').value='';renderStudyCyclePresets();toast('自訂方案已刪除。');}
 function getStudyPlanPreferences(){return{date:$('#studyScheduleDate')?.value||dayKey(),taskIds:[...plannerSelectedTaskIds],courseIds:[...(plannerSelectedCourseIds||[])],windows:readStudyAvailabilityWindows(),focusMinutes:Number($('#studyFocusMinutes').value)||25,breakMinutes:Number($('#studyBreakMinutes').value)||5};}
-function renderCourseTaskItem(task){const title=studyTaskParts(task).title;return `<article class="course-task-item"><span><strong>${esc(title)}</strong><small>${esc(task.due||'未排期限')}${task.estimatedMinutes?` · 約 ${task.estimatedMinutes} 分鐘`:''}</small></span><button class="mini-action" type="button" data-edit-task="${esc(task.id)}">編輯</button></article>`;}
+function renderCourseTaskItem(task){const title=studyTaskParts(task).title;return `<article class="course-task-item"><span><strong>${esc(title)}</strong><small>${esc(task.due||'未排期限')}${task.estimatedMinutes?` · 約 ${task.estimatedMinutes} 分鐘`:''}</small></span>${taskFocusButton(task)}<button class="mini-action" type="button" data-edit-task="${esc(task.id)}">編輯</button></article>`;}
 function renderStudyPlans(){
   const list=$('#studyPlanList');if(!list)return;
   fillCourseSelect($('#studyPlanCourse'));
@@ -725,18 +731,36 @@ function renderStudySchedule(){
   const list=$('#studyScheduleList');if(!list)return;
   const date=$('#studyScheduleDate')?.value||dayKey(),today=date===dayKey(),now=new Date(),current=now.getHours()*60+now.getMinutes(),isDraft=studyScheduleDraft?.date===date,blocks=(isDraft?studyScheduleDraft.blocks:state.studyBlocks.filter(block=>block.date===date)).sort((a,b)=>a.start.localeCompare(b.start));
   const dateLabel=$('#studyScheduleDateLabel');if(dateLabel)dateLabel.textContent=new Date(`${date}T12:00:00`).toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'short'});
+  updateScheduleEstimate();
   const draftActions=$('#studyScheduleDraftActions');if(draftActions){draftActions.hidden=!isDraft;$('#confirmStudySchedule').disabled=!blocks.length;}
   const taskOptions=state.tasks.filter(task=>task.taskType==='study'&&!task.done).sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')||a.title.localeCompare(b.title));
   list.innerHTML=blocks.length?`<div class="study-timetable">${blocks.map((block,index)=>{const task=taskById(block.taskId),ready=today&&current>=clockMinutes(block.start)&&current<clockMinutes(block.end),waiting=timer.studyBlockId===block.id&&!!timer.startedAt&&timer.studyPhase==='wait-start',running=timer.studyBlockId===block.id&&!!timer.startedAt&&!waiting,remaining=block.status==='resting'?Math.max(0,Math.ceil((new Date(block.breakEndsAt).getTime()-Date.now())/1000)):0,focusStatus=block.status==='done'?'已完成':block.status==='skipped'?'已略過':block.status==='resting'?'專注完成':block.status==='in-progress'?(running?'專注計時中':waiting?'等待時段開始':timer.studyBlockId===block.id&&timer.resumeStudyAt?`休息中 · ${new Date(timer.resumeStudyAt).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 提醒`:block.focusCompleted?'專注完成，請選下一步':'已暫停'):ready?'準備開始':'等待開始',breakEnd=timeString(clockMinutes(block.end)+block.breakMinutes),breakStatus=block.status==='resting'?`休息中 · ${pad(Math.floor(remaining/60))}:${pad(remaining%60)}`:block.status==='done'?(block.breakCompleted?'休息完成':'未休息'):block.status==='skipped'?'未開始':'預計休息';return `<article class="study-timetable-item study-focus-segment ${block.status} ${isDraft?'draft':''}" data-study-block="${esc(block.id)}"><div class="study-timetable-time"><strong>${esc(block.start)}</strong><span>${esc(block.end)}</span></div><div class="study-timetable-line"><span></span></div><div class="study-timetable-card"><div class="study-timetable-card-head"><span class="study-session-number">第 ${index+1} 段 · 專注 ${Math.max(1,block.focusMinutes||clockMinutes(block.end)-clockMinutes(block.start))} 分鐘</span><span class="study-session-status">專注 · ${focusStatus}</span></div><strong class="study-timetable-task">${esc(task?.title||(block.title&&block.title!=='讀書時段'?block.title:'讀書專注時段'))}</strong>${block.status==='planned'?`<label class="study-block-task-picker">${task?'更換任務':'選擇這段要做的任務'}<select class="soft-select" data-study-block-task="${esc(block.id)}"><option value="">選擇讀書任務</option>${taskOptions.map(option=>`<option value="${esc(option.id)}" ${option.id===block.taskId?'selected':''}>${esc(option.title)}${option.due?` · ${esc(option.due)}`:''}</option>`).join('')}</select></label>`:''}<div class="study-timetable-card-footer"><span class="study-break-caption">${block.breakMinutes?`下段：休息 ${block.breakMinutes} 分鐘`:'不安排休息'}</span><span class="study-timetable-actions">${block.status==='planned'?`<button class="primary-button" type="button" data-start-study-block="${esc(block.id)}" ${!ready||timer.startedAt||isDraft?'disabled':''}>${isDraft?'先確認課表':!ready?'到時開始':timer.startedAt?'計時中':task?'開始專注':'開始讀書'}</button><button class="mini-action" type="button" data-delete-study-block="${esc(block.id)}">移除</button>`:''}${block.status==='in-progress'&&running?'<button class="outline-button" type="button" data-return-to-focus>返回計時</button><button class="outline-button" type="button" data-stop-study-timer>停止計時</button>':''}${block.status==='in-progress'&&waiting?'<button class="mini-action" type="button" data-cancel-study-wait>取消提醒</button>':''}${block.status==='in-progress'&&!running&&!waiting&&timer.studyBlockId===block.id&&!timer.resumeStudyAt?'<button class="primary-button" type="button" data-resume-study-timer>繼續計時</button>':''}${block.status==='in-progress'&&!running&&!waiting&&timer.studyBlockId!==block.id&&block.focusCompleted?`<button class="primary-button" type="button" data-open-study-end="${esc(block.id)}">選擇下一步</button>`:''}</span></div></div></article>${block.breakMinutes?`<article class="study-timetable-item study-rest-segment ${block.status}"><div class="study-timetable-time"><strong>${esc(block.end)}</strong><span>${esc(breakEnd)}</span></div><div class="study-timetable-line"><span></span></div><div class="study-timetable-card study-rest-card"><div class="study-timetable-card-head"><span class="study-session-number">休息 · ${block.breakMinutes} 分鐘</span><span class="study-session-status" ${block.status==='resting'?`data-break-countdown="${esc(block.id)}"`:''}>${breakStatus}</span></div><strong class="study-timetable-task">${block.status==='resting'?'離開座位、喝水，時間到再回來':'預定休息時段'}</strong></div></article>`:''}`}).join('')}</div>`:`<div class="empty-state">${date===dayKey()?'今天':'這天'}還沒有讀書時段。設定可讀時間後，產生一份課表。</div>`;
 }
-function buildStudySchedule(){
+function calculateStudySchedule(){
   const selected=[...plannerSelectedTaskIds].map(taskById).filter(task=>task&&task.taskType==='study'&&!task.done),focus=Number($('#studyFocusMinutes').value),rest=Number($('#studyBreakMinutes').value),date=$('#studyScheduleDate').value||dayKey(),rawWindows=$$('[data-study-time-window]'),windows=readStudyAvailabilityWindows();
-  if(!windows.length||windows.length!==rawWindows.length){toast('請為每個時段填入有效的開始和結束時間。');return;}
-  for(let i=1;i<windows.length;i++)if(clockMinutes(windows[i].start)<clockMinutes(windows[i-1].end)){toast('可讀時段不能互相重疊。');return;}
-  if(!Number.isInteger(focus)||focus<5||focus>180||!Number.isInteger(rest)||rest<0||rest>60){toast('專注時間需為 5–180 分鐘，休息需為 0–60 分鐘。');return;}
+  if(!windows.length||windows.length!==rawWindows.length){return {error:'請為每個時段填入有效的開始和結束時間。'};}
+  for(let i=1;i<windows.length;i++)if(clockMinutes(windows[i].start)<clockMinutes(windows[i-1].end)){return {error:'可讀時段不能互相重疊。'};}
+  if(!Number.isInteger(focus)||focus<5||focus>180||$('#studyBreakMinutes').value===''||!Number.isInteger(rest)||rest<0||rest>60){return {error:'專注時間需為 5–180 分鐘，休息需為 0–60 分鐘。'};}
   const occupied=[...eventsOn(date).map(event=>({start:clockMinutes(event.start),end:clockMinutes(event.end)})),...state.studyBlocks.filter(block=>block.date===date&&!['planned','skipped'].includes(block.status)).map(block=>({start:clockMinutes(block.start),end:clockMinutes(block.end)+block.breakMinutes}))].sort((a,b)=>a.start-b.start),cursors=windows.map(window=>Math.max(clockMinutes(window.start),date===dayKey()?Math.ceil((new Date().getHours()*60+new Date().getMinutes())/5)*5:clockMinutes(window.start))),created=[];let taskIndex=0;
-  for(let windowIndex=0;windowIndex<windows.length;windowIndex++){const limit=clockMinutes(windows[windowIndex].end);let start=cursors[windowIndex];while(start+focus+rest<=limit&&(selected.length===0||taskIndex<selected.length)){const collision=occupied.find(slot=>start<slot.end&&start+focus>slot.start);if(collision){start=Math.ceil(collision.end/5)*5;continue;}const task=selected[taskIndex],end=start+focus,block={id:uid(),date,start:timeString(start),end:timeString(end),taskId:task?.id||'',title:task?.title||'讀書時段',status:'planned',focusMinutes:focus,breakMinutes:rest,breakEndsAt:'',breakCompleted:false,focusCompleted:false,remind:true,remindedAt:''};created.push(block);occupied.push({start,end:end+rest});occupied.sort((a,b)=>a.start-b.start);start=end+rest;taskIndex++;}cursors[windowIndex]=start;}
-  if(!created.length){toast('可用時間不足以安排完整的一輪專注與休息，請延長時段或縮短專注／休息時間。');return;}
+  for(let windowIndex=0;windowIndex<windows.length;windowIndex++){const limit=clockMinutes(windows[windowIndex].end);let start=cursors[windowIndex];while(start+focus+rest<=limit&&(selected.length===0||taskIndex<selected.length)){const collision=occupied.find(slot=>start<slot.end&&start+focus+rest>slot.start);if(collision){start=Math.ceil(collision.end/5)*5;continue;}const task=selected[taskIndex],end=start+focus,block={date,start:timeString(start),end:timeString(end),taskId:task?.id||'',title:task?.title||'讀書時段',status:'planned',focusMinutes:focus,breakMinutes:rest,breakEndsAt:'',breakCompleted:false,focusCompleted:false,remind:true,remindedAt:''};created.push(block);occupied.push({start,end:end+rest});occupied.sort((a,b)=>a.start-b.start);start=end+rest;taskIndex++;}cursors[windowIndex]=start;}
+  if(!created.length){return {error:'可用時間不足以安排完整的一輪專注與休息，請延長時段或縮短專注／休息時間。'};}
+  return {date,selected,created,focus};
+}
+function updateScheduleEstimate(){
+  const output=$('#scheduleEstimate');
+  if(!output || output.closest('[data-study-panel]').hidden)return;
+  const {error,created,focus,selected,date}=calculateStudySchedule();
+  if(error){output.textContent=error;return;}
+  const remaining=selected.length-created.length;
+  const replaced=state.studyBlocks.filter(b=>b.date===date&&b.status==='planned').length;
+  output.textContent=`預計 ${created.length} 輪 · 專注 ${fmtMinutes(created.length*focus)}`
+    +(remaining>0?` · 還有 ${remaining} 項排不下`:'')
+    +(replaced?`。確認後會取代當天原有的 ${replaced} 個待讀時段。`:'');
+}
+function buildStudySchedule(){
+  const {error,date,selected,created}=calculateStudySchedule();
+  if(error){toast(error);return;}
+  created.forEach(block=>block.id=uid());
   studyScheduleDraft={date,blocks:created};$('#studyScheduleDate').value=date;renderAll();toast(`已產生 ${created.length} 段讀書課表預覽${selected.length&&created.length<selected.length?`，${selected.length-created.length} 項預選任務尚未排入`:''}；確認後才會加入首頁行事曆。`);
 }
 function confirmStudySchedule(){
@@ -834,7 +858,7 @@ function applyAiStudySchedule(blocks,date=dayKey()){
     created.push(block);occupied.push({start:from,end:to+breakMinutes});occupied.sort((a,b)=>a.start-b.start);
   }
   if(!created.length)throw new Error(errors[0]||'沒有可套用的排程。');
-  studyScheduleDraft={date,blocks:created};$('#studyScheduleDate').value=date;persist();renderAll();showPage('studyplans');toast(`已產生 ${created.length} 段 AI 課表預覽，確認後才會加入首頁行事曆。`);
+  studyScheduleDraft={date,blocks:created};$('#studyScheduleDate').value=date;persist();renderAll();switchStudyView('schedule');showPage('studyplans');toast(`已產生 ${created.length} 段 AI 課表預覽，確認後才會加入首頁行事曆。`);
   return {created:created.length,skipped:errors.length,errors};
 }
 function renderStudyTaskTemplates(){
@@ -941,7 +965,28 @@ function createStudyPlan(event){
   stages.forEach((stage,index)=>{const task={id:uid(),taskType:'study',title:`${title}｜${stage[0]}`,studyPlanId:plan.id,due:dayKey(shiftDay(fromKey(dayKey()),Math.round(daysAhead*(index+1)/stages.length))),time:'',allDay:true,done:false,completedAt:'',courseId,category:kind==='exam'?'考試準備':'報告準備',estimatedMinutes:45,repeat:'none',steps:stage[1].map(text=>({text,done:false}))};state.tasks.push(task);plan.taskIds.push(task.id);});
   state.studyPlans.push(plan);$('#studyPlanForm').reset();$('#studyPlanDue').value='';persist();renderAll();toast('計畫已建立；四個步驟已排入任務清單與行事曆。');
 }
-function startStudyPlanTask(id){const task=taskById(id);if(!task)return;if(timer.startedAt){showPage('focus');toast('目前已有專注時段進行中，結束後再開始下一步。');return;}timer={...timer,mode:'countdown',remaining:25*60,countUpSeconds:0,startedAt:null,originalMinutes:25,taskId:id,taskTitle:task.title,taskMode:'study',courseId:task.courseId||'',taskTemplateId:'',taskDetail:'',studyBlockId:'',studyPhase:'',segmentStartedAt:null,segmentElapsedSeconds:0,lastTickAt:null};saveTimerLocal();renderAll();showPage('focus');toggleTimer();}
+function startStudyPlanTask(id) {
+  const task=taskById(id);
+  if(!task || dashboardEditing)return;
+  const paused=timer.mode==='stopwatch' ? timer.countUpSeconds>0 : timer.remaining>0 && timer.remaining<timer.originalMinutes*60;
+  if(timer.startedAt || timer.studyBlockId || timer.resumeStudyAt || (paused && timer.taskId!==id)){
+    showPage('focus');
+    toast('已有計時或休息進度，請先繼續或重設。');
+    return;
+  }
+  if(!paused){
+    timer.taskId=id;
+    timer.taskMode=task.taskType==='study'?'study':'todo';
+    timer.taskTitle=task.title;
+    timer.courseId=task.courseId||'';
+    timer.taskTemplateId='';
+    timer.taskDetail='';
+  }
+  renderFocusTaskOptions();
+  showPage('focus');
+  toggleTimer();
+}
+
 function renderSettings() {
   renderWidgetSettings();
   renderPetSettings();
@@ -965,6 +1010,11 @@ function renderRecoveryPanels() {
   $('#deletedEvents').innerHTML=state.deletedEvents.length?state.deletedEvents.slice().reverse().map(e=>`<article class="trash-row"><div class="trash-copy"><div class="trash-title">${esc(e.title)}</div><div class="trash-meta">${esc(e.date)} · ${esc(e.start)}–${esc(e.end)}${e.place?` · ${esc(e.place)}`:''}</div></div><button class="trash-restore" type="button" data-restore-event="${esc(e.id)}" aria-label="還原行程：${esc(e.title)}">還原</button></article>`).join(''):'<div class="trash-empty">行程垃圾桶目前是空的。</div>';
   $('#deletedTasks').innerHTML=state.deletedTasks.length?state.deletedTasks.slice().reverse().map(t=>`<article class="trash-row"><div class="trash-copy"><div class="trash-title">${esc(t.title)}</div><div class="trash-meta">${esc(t.due||'無期限')}${t.time?` · ${esc(t.time)}`:t.allDay?' · 全天':''}${t.done?' · 已完成':''}</div></div><button class="trash-restore" type="button" data-restore-task="${esc(t.id)}" aria-label="還原待辦：${esc(t.title)}">還原</button></article>`).join(''):'<div class="trash-empty">待辦垃圾桶目前是空的。</div>';
 }
+function switchStudyView(view) {
+  $$('[data-study-panel]').forEach(panel=>panel.hidden=panel.dataset.studyPanel!==view);
+  $$('.study-switch button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.studyView===view)));
+  if(view==='schedule')updateScheduleEstimate();
+}
 async function showPage(name) { const section=$(`#page-${name}`); if(!section)return; if(dashboardEditing&&name!=='home'){if(dashboardEditHasChanges()){const save=confirm('首頁版面有未儲存的變更，要儲存後前往此頁嗎？按「取消」會放棄變更並前往。');if(save){const saved=await saveDashboardEdit();if(!saved)return;}else cancelDashboardEdit();}else cancelDashboardEdit();} $$('.page').forEach(p=>p.classList.toggle('active',p===section)); $$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name)); window.scrollTo({top:0,behavior:'smooth'}); if(name==='calendar')renderCalendar();if(name==='home')renderDashboard();applyTextScales(); }
 function renderTutorialStep(){
   const step=tutorialSteps[tutorialIndex],last=tutorialIndex===tutorialSteps.length-1;
@@ -984,6 +1034,7 @@ function showTutorialTarget(step){
   clearTutorialHighlights();
   if(tutorialStartedDashboardEdit&&!step.dashboardEditor){tutorialStartedDashboardEdit=false;cancelDashboardEdit();}
   if(step.dashboardEditor&&!dashboardEditing){beginDashboardEdit();tutorialStartedDashboardEdit=true;}
+  if(step.page==='studyplans')switchStudyView(step.studyView||'courses');
   showPage(step.page||'home');
   if(step.dashboardEditor){renderDashboard();renderSettings();}
   const targets=(step.targets||[]).map(selector=>$(selector)).filter(element=>element&&!element.hidden&&element.getClientRects().length&&element.closest('.page.active, #dashboardEditor, #page-home'));
@@ -1126,6 +1177,18 @@ function scanLegacy() { const groups=new Map();for(let i=0;i<localStorage.length
   const box=$('#legacyImportList');if(!groups.size){box.innerHTML='<div class="empty-state">沒有找到此瀏覽器中的舊版資料。若舊版使用不同網域，瀏覽器不會共用本機資料。</div>';return;}box.innerHTML='';let i=0;for(const [scope,g] of groups){const n=g.events.length+g.deletedEvents.length+g.tasks.length+g.deletedTasks.length;if(!n)continue;const row=document.createElement('div');row.className='legacy-source';row.innerHTML=`<span>舊版資料組 ${++i}<small>${g.events.length+g.deletedEvents.length} 筆行程 · ${g.tasks.length+g.deletedTasks.length} 筆任務</small></span><button class="outline-button">複製資料</button>`;row.querySelector('button').onclick=()=>importOldSnapshot(scope);box.append(row);}if(!box.children.length)box.innerHTML='<div class="empty-state">找到的舊版資料是空的。</div>';
 }
 function initEvents() {
+  document.addEventListener('click',event=>{
+    const focus=event.target.closest('[data-task-focus]');
+    if(focus)startStudyPlanTask(focus.dataset.taskFocus);
+    const view=event.target.closest('[data-study-view]');
+    if(view)switchStudyView(view.dataset.studyView);
+  });
+  const scheduler=$('.study-scheduler-card');
+  scheduler.addEventListener('input',updateScheduleEstimate);
+  scheduler.addEventListener('change',updateScheduleEstimate);
+  scheduler.addEventListener('click',event=>{
+    if(event.target.closest('button'))queueMicrotask(updateScheduleEstimate);
+  });
   renderTextScaleControls();
   document.addEventListener('click',e=>{const page=e.target.closest('[data-page]');if(page){e.preventDefault();void showPage(page.dataset.page);}});
   document.addEventListener('input',e=>{if(e.target.matches('[data-global-font-scale]')){state.settings.globalTextScale=Math.max(85,Math.min(150,Number(e.target.value)||100));applyTextScales();persist();return;}if(e.target.matches('[data-field-font-scale]')){const key=e.target.dataset.fieldFontScale;state.settings.fieldTextScales[key]=Math.max(80,Math.min(160,Number(e.target.value)||100));applyTextScales();persist();}});
@@ -1178,7 +1241,7 @@ function initEvents() {
   });
   $('#ledgerEntriesList').addEventListener('click',e=>{const edit=e.target.closest('[data-ledger-edit]'),remove=e.target.closest('[data-ledger-delete]');if(edit){editLedgerEntry(edit.dataset.ledgerEdit);return;}if(remove){const item=state.ledgerEntries.find(row=>row.id===remove.dataset.ledgerDelete);if(!item||!confirm('刪除此筆記帳紀錄？'))return;state.ledgerEntries=state.ledgerEntries.filter(row=>row.id!==item.id);persist();renderAll();toast('記帳紀錄已刪除。');}});
   $('#quickTask').onclick=$('#homeAddTask').onclick=$('#addTodoTaskInline').onclick=$('#tasksAddButton').onclick=$('#calendarAddTask').onclick=()=>openModal('task');
-  $('#addStudyTaskInline').onclick=()=>showPage('studyplans');
+  $('#addStudyTaskInline').onclick=()=>{switchStudyView('courses');showPage('studyplans');};
   $('#quickFocus').onclick=()=>{showPage('focus');if(!timer.startedAt)toggleTimer();};$('#addWeeklyClassButton').onclick=()=>{openModal('event');$('#itemRepeat').value='weekly';$('#itemTitle').placeholder='例如：微積分課程';};$('#addEventButton').onclick=()=>openModal('event');$('#addEventInline').onclick=()=>{selectedDate=fromKey(homeCalendarDate);openModal('event');};
   $('#modalClose').onclick=closeModal;$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});$('#itemForm').addEventListener('submit',saveItem);$('#itemForm').addEventListener('click',e=>{if(e.target.matches('[data-cancel]'))closeModal();});
   $('#calendarPrev').onclick=()=>moveCalendar(-1);$('#calendarNext').onclick=()=>moveCalendar(1);$('#calendarToday').onclick=()=>{calendarCursor=new Date();selectedDate=new Date();renderCalendar();};
