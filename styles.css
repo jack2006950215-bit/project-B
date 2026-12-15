@@ -697,3 +697,48 @@
 .hourly-entry.focus-record{color:#535b83}
 
 .agenda-title-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.agenda-time-action{display:inline-flex;margin:0;padding:5px 9px;font-size:11px}#studyPauseDialog,#studyReturnDialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto}#studyPauseDialog .button-row,#studyReturnDialog .button-row{justify-content:flex-end;flex-wrap:wrap}@media(max-width:600px){#studyPauseDialog .button-row>*,#studyReturnDialog .button-row>*{flex:1 1 100%}}
+
+/* Keep every control accessible even in a small custom dashboard tile. */
+#dashboardGrid .widget[data-widget="focus"] {
+  overflow:auto;
+  scrollbar-width:thin;
+  container-name:timer-card;
+}
+#dashboardGrid .widget[data-widget="focus"]::-webkit-scrollbar {display:block;width:7px}
+#dashboardGrid [data-widget-content="focus"] > * {flex-shrink:0}
+#dashboardGrid [data-widget-content="focus"] .timer-reminder-row {display:flex;flex-wrap:wrap}
+#dashboardGrid [data-widget-content="focus"] .timer-row {flex-wrap:wrap}
+#dashboardGrid [data-widget-content="focus"] .focus-task-picker {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));
+  align-items:end;
+  padding:8px;
+  margin:0 0 8px;
+}
+#dashboardGrid .focus-task-picker :is(label,select,input,.focus-task-picker-panel) {min-width:0;width:100%}
+#dashboardGrid .focus-task-picker label {font-size:14px}
+#dashboardGrid [data-widget-content="focus"] .timer-presets {padding-top:4px}
+#dashboardGrid [data-widget-content="focus"] .card-head {flex-wrap:wrap;gap:5px}
+[data-study-panel][hidden],#allTodoTasksDisclosure[hidden],#studyScheduleDraftActions[hidden] {display:none!important}
+.study-switch {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.study-switch button {border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:10px 14px;font-weight:600}
+.study-switch button[aria-pressed="true"] {background:var(--green-dark);color:white}
+.task-focus,#scheduleEstimate {color:var(--green-dark);background:var(--green-pale);font-weight:600}
+#scheduleEstimate {padding:12px;border-radius:10px;line-height:1.6}
+.course-task-item:has(.task-focus) {grid-template-columns:minmax(0,1fr) auto auto}
+@media(max-width:600px){
+  .study-switch button {flex:1 0 auto;padding:10px 6px;font-size:13px}
+  .course-task-item:has(.task-focus) {grid-template-columns:auto 1fr}
+  .course-task-item:has(.task-focus)>span {grid-column:1/-1}
+  .task-row:has(.task-focus) .task-actions {grid-column:2/-1;justify-content:flex-start}
+}
+/* On narrow cards keep the timer above the expanding picker. */
+@container timer-card (max-width:610px) {
+  #dashboardGrid [data-widget-content="focus"] .timer-mode-switch {order:-2;margin:0}
+  #dashboardGrid [data-widget-content="focus"] .timer-row {order:-1;margin-bottom:10px}
+  #dashboardGrid [data-widget-content="focus"] .card-head {order:-3}
+}
+@media(max-width:760px) {
+  #dashboardGrid:not(.dashboard-editing) {height:auto!important;display:flex;flex-direction:column;gap:12px}
+  #dashboardGrid:not(.dashboard-editing) .widget {position:relative;inset:auto!important;width:100%!important;flex-shrink:0}
+  #dashboardGrid:not(.dashboard-editing) [data-widget="focus"] {container-type:inline-size;height:auto!important}
+}
