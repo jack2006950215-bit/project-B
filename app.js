@@ -220,6 +220,7 @@ async function saveDashboardEdit() {
   }catch(error){button.disabled=false;toast(error.message||'背景照片無法儲存，請再試一次。');return false;}
   for(const [key,url] of widgetBackgroundDraftUrls){if(styles[key]?.backgroundPhoto){const old=widgetBackgroundUrls.get(key);if(old&&old!==url)URL.revokeObjectURL(old);widgetBackgroundUrls.set(key,url);}else URL.revokeObjectURL(url);}
   widgetBackgroundDraftUrls.clear();widgetBackgroundDraftBlobs.clear();
+  compactDashboardWidgets(dashboardDraft);
   for(const key of ['dashboardOrder','hiddenWidgets','lockedWidgets','widgetStyles','widgetSizes','widgetPositions','widgetElementBoxes','dashboardSpacers'])state.settings[key]=JSON.parse(JSON.stringify(dashboardDraft[key]));
   const savedLocally=persist();dashboardDraft=null;dashboardEditOriginal='';dashboardEditing=false;textBoxEditing=false;activeTextBox=null;selectedTextBoxes=[];appearancePanelOpen=false;button.disabled=false;renderAll();let cloudResult=null;try{cloudResult=await window.studyFlow?.flushCloudSave?.();}catch(error){console.warn('Dashboard cloud save failed',error);cloudResult={attempted:true,ok:false};}
   if(cloudResult?.attempted&&!cloudResult.ok)toast(savedLocally?'版面已保存在此裝置，但 Firebase 同步失敗。':'本機和 Firebase 儲存都失敗，請匯出備份後再試。');else if(!savedLocally)toast(cloudResult?.ok?'版面已同步到 Firebase；本機空間不足，請匯出備份。':'儲存失敗：本機空間不足，請先匯出或清理資料。');else toast('首頁版面已儲存。');
@@ -416,7 +417,8 @@ function ensureWidgetControls(widget,key,locked=false) {
 }
 function dashboardColumnMetrics(){const grid=$('#dashboardGrid'),width=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||12;return{grid,gap,column:(width-gap*11)/12};}
 function layoutRect(layout,key){const size=layout.widgetSizes[key]||defaultWidgetSizes()[key],pos=layout.widgetPositions[key]||{x:0,y:0};return{x:Math.max(0,Math.min(12-size.w,pos.x)),y:Math.max(0,pos.y),w:size.w,h:size.h};}
-function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+const dashboardVerticalGap=12;
+function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h+dashboardVerticalGap&&a.y+a.h+dashboardVerticalGap>b.y;}
 function findFreeWidgetPosition(layout,key,start){const size=layout.widgetSizes[key],others=layout.dashboardOrder.filter(k=>k!==key&&!layout.hiddenWidgets.includes(k)).map(k=>layoutRect(layout,k)).concat(layout.dashboardSpacers||[]),xs=Array.from({length:13-size.w},(_,x)=>x).sort((a,b)=>Math.abs(a-start.x)-Math.abs(b-start.x)||a-b);for(let y=Math.max(0,Math.round(start.y/20)*20);y<20000;y+=20)for(const x of xs){const candidate={x,y,w:size.w,h:size.h};if(!others.some(other=>rectsOverlap(candidate,other)))return{x,y};}return{x:0,y:20000};}
 function resolveDashboardCollisions(layout,activeKey=null){
   const ordered=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)),spacers=layout.dashboardSpacers||[];
@@ -428,6 +430,10 @@ function resolveDashboardCollisions(layout,activeKey=null){
     return;
   }
   for(const key of ordered){if((layout.lockedWidgets||[]).includes(key))continue;const rect=layoutRect(layout,key),others=ordered.filter(item=>item!==key).map(item=>layoutRect(layout,item)).concat(spacers);if(others.some(other=>rectsOverlap(rect,other)))layout.widgetPositions[key]=findFreeWidgetPosition(layout,key,rect);}
+}
+function compactDashboardWidgets(layout){
+  const locked=new Set(layout.lockedWidgets||[]),order=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)),floating=order.filter(key=>!locked.has(key)).map((key,index)=>({key,index,rect:layoutRect(layout,key)})).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x||a.index-b.index),occupied=[...(layout.dashboardSpacers||[]),...order.filter(key=>locked.has(key)).map(key=>layoutRect(layout,key))];
+  for(const item of floating){const size=layout.widgetSizes[item.key],x=Math.max(0,Math.min(12-size.w,item.rect.x));let y=0;for(;y<20000;y+=20){const candidate={x,y,w:size.w,h:size.h};if(!occupied.some(other=>rectsOverlap(candidate,other)))break;}layout.widgetPositions[item.key]={x,y};occupied.push({x,y,w:size.w,h:size.h});}
 }
 function renderDashboardCanvas(){
   const layout=activeDashboardLayout(),{grid,gap,column}=dashboardColumnMetrics();
