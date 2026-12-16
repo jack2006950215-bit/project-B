@@ -220,7 +220,6 @@ async function saveDashboardEdit() {
   }catch(error){button.disabled=false;toast(error.message||'背景照片無法儲存，請再試一次。');return false;}
   for(const [key,url] of widgetBackgroundDraftUrls){if(styles[key]?.backgroundPhoto){const old=widgetBackgroundUrls.get(key);if(old&&old!==url)URL.revokeObjectURL(old);widgetBackgroundUrls.set(key,url);}else URL.revokeObjectURL(url);}
   widgetBackgroundDraftUrls.clear();widgetBackgroundDraftBlobs.clear();
-  compactDashboardWidgets(dashboardDraft);
   for(const key of ['dashboardOrder','hiddenWidgets','lockedWidgets','widgetStyles','widgetSizes','widgetPositions','widgetElementBoxes','dashboardSpacers'])state.settings[key]=JSON.parse(JSON.stringify(dashboardDraft[key]));
   const savedLocally=persist();dashboardDraft=null;dashboardEditOriginal='';dashboardEditing=false;textBoxEditing=false;activeTextBox=null;selectedTextBoxes=[];appearancePanelOpen=false;button.disabled=false;renderAll();let cloudResult=null;try{cloudResult=await window.studyFlow?.flushCloudSave?.();}catch(error){console.warn('Dashboard cloud save failed',error);cloudResult={attempted:true,ok:false};}
   if(cloudResult?.attempted&&!cloudResult.ok)toast(savedLocally?'版面已保存在此裝置，但 Firebase 同步失敗。':'本機和 Firebase 儲存都失敗，請匯出備份後再試。');else if(!savedLocally)toast(cloudResult?.ok?'版面已同步到 Firebase；本機空間不足，請匯出備份。':'儲存失敗：本機空間不足，請先匯出或清理資料。');else toast('首頁版面已儲存。');
@@ -436,10 +435,6 @@ function resolveDashboardCollisions(layout,activeKey=null){
     return;
   }
   for(const key of ordered){if((layout.lockedWidgets||[]).includes(key))continue;const rect=layoutRect(layout,key),others=ordered.filter(item=>item!==key).map(item=>layoutRect(layout,item)).concat(spacers);if(others.some(other=>rectsOverlap(rect,other)))layout.widgetPositions[key]=findFreeWidgetPosition(layout,key,rect);}
-}
-function compactDashboardWidgets(layout){
-  const locked=new Set(layout.lockedWidgets||[]),order=layout.dashboardOrder.filter(key=>!layout.hiddenWidgets.includes(key)),floating=order.filter(key=>!locked.has(key)).map((key,index)=>({key,index,rect:layoutRect(layout,key)})).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x||a.index-b.index),occupied=[...(layout.dashboardSpacers||[]),...order.filter(key=>locked.has(key)).map(key=>layoutRect(layout,key))];
-  for(const item of floating){const size=layout.widgetSizes[item.key],x=Math.max(0,Math.min(12-size.w,item.rect.x));let y=0;for(;y<20000;y+=20){const candidate={x,y,w:size.w,h:size.h};if(!occupied.some(other=>rectsOverlap(candidate,other)))break;}layout.widgetPositions[item.key]={x,y};occupied.push({x,y,w:size.w,h:size.h});}
 }
 function renderDashboardCanvas(){
   const layout=activeDashboardLayout(),{grid,gap,column}=dashboardColumnMetrics();
@@ -1312,11 +1307,11 @@ function initEvents() {
   document.addEventListener('pointermove',e=>{
     const action=widgetPointerAction;if(!action||action.pointerId!==e.pointerId)return;
     if(action.type==='resize'){
-      const layout=activeDashboardLayout();layout.widgetPositions=JSON.parse(JSON.stringify(action.startPositions));updateWidgetSize(action.key,{w:action.startW+Math.round((e.clientX-action.x)/(action.column+action.gap)),h:action.startH+Math.round((e.clientY-action.y)/20)*20});resolveDashboardCollisions(layout,action.key);renderDashboardCanvas();
+      const layout=activeDashboardLayout();layout.widgetPositions=JSON.parse(JSON.stringify(action.startPositions));updateWidgetSize(action.key,{w:action.startW+Math.round((e.clientX-action.x)/(action.column+action.gap)),h:action.startH+Math.round((e.clientY-action.y)/20)*20});renderDashboardCanvas();
       return;
     }
     if(action.type==='library'){if(Math.hypot(e.clientX-action.x,e.clientY-action.y)>8)action.moved=true;return;}
-    if(action.type==='move'){const layout=activeDashboardLayout(),rect=dashboard.getBoundingClientRect(),left=e.clientX-rect.left+dashboard.scrollLeft-action.grabOffsetX,top=e.clientY-rect.top+dashboard.scrollTop-action.grabOffsetY;layout.widgetPositions=JSON.parse(JSON.stringify(action.startPositions));const x=Math.max(0,Math.min(12-layout.widgetSizes[action.key].w,Math.round(left/(action.column+action.gap)))),y=Math.max(0,Math.round(top/20)*20);layout.widgetPositions[action.key]={x,y};resolveDashboardCollisions(layout,action.key);renderDashboardCanvas();return;}
+    if(action.type==='move'){const layout=activeDashboardLayout(),rect=dashboard.getBoundingClientRect(),left=e.clientX-rect.left+dashboard.scrollLeft-action.grabOffsetX,top=e.clientY-rect.top+dashboard.scrollTop-action.grabOffsetY;layout.widgetPositions=JSON.parse(JSON.stringify(action.startPositions));const x=Math.max(0,Math.min(12-layout.widgetSizes[action.key].w,Math.round(left/(action.column+action.gap)))),y=Math.max(0,Math.round(top/20)*20);layout.widgetPositions[action.key]={x,y};renderDashboardCanvas();return;}
     const item=activeDashboardLayout().dashboardSpacers.find(s=>s.id===action.id);if(!item)return;
     if(action.type==='spacer-move'){const rect=dashboard.getBoundingClientRect(),{column,gap}=dashboardColumnMetrics();item.x=Math.max(0,Math.min(9,Math.round(Math.round((e.clientX-rect.left+dashboard.scrollLeft)/(column+gap)-item.w/2)/3)*3));item.y=Math.max(0,Math.round((action.startY+e.clientY-action.y)/20)*20);}
     else {const {column,gap}=dashboardColumnMetrics();item.w=Math.max(3,Math.min(12-action.startX,action.startW+Math.round((e.clientX-action.x)/(column+gap))));item.h=Math.max(80,Math.min(1200,Math.round((action.startH+e.clientY-action.y)/20)*20));}
